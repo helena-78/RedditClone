@@ -149,6 +149,8 @@ activemq-data/
 
 
 # Environments
+.successvenv
+successvenv/
 .idea/
 .env
 .envrc
