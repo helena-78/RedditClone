@@ -27,7 +27,7 @@ export default function Page() {
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!content || !username) return;
+    if (!content) return;
 
     await createPost(username, content);
     setContent("");
