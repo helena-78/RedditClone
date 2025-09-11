@@ -1,21 +1,24 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import axios from "axios";
+import { createPost, getPosts, likePost, dislikePost } from "../services/api.js";
 
 interface Post {
   id: number;
+  username: string;
   content: string;
-  created_at: string;
+  likes: number;
+  dislikes: number;
 }
 
 export default function Page() {
   const [posts, setPosts] = useState<Post[]>([]);
   const [content, setContent] = useState<string>("");
+  const [username, setUsername] = useState<string>("");
 
   const fetchPosts = async () => {
-    const res = await axios.get<Post[]>("http://localhost:8000/api/posts/");
-    setPosts(res.data);
+    const data = await getPosts();
+    setPosts(data);
   };
 
   useEffect(() => {
@@ -24,25 +27,65 @@ export default function Page() {
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!content) return;
+    if (!content || !username) return;
 
-    await axios.post("http://localhost:8000/api/posts/", { content });
+    await createPost(username, content);
     setContent("");
+    setUsername("");
     fetchPosts();
+  };
+
+  const handleLike = async (postId: number) => {
+    try {
+      const updatedPost = await likePost(postId);
+      // Update the specific post in the state
+      setPosts(prevPosts =>
+        prevPosts.map(post =>
+          post.id === postId ? updatedPost : post
+        )
+      );
+    } catch (error) {
+      console.error("Error liking post:", error);
+    }
+  };
+
+  const handleDislike = async (postId: number) => {
+    try {
+      const updatedPost = await dislikePost(postId);
+      // Update the specific post in the state
+      setPosts(prevPosts =>
+        prevPosts.map(post =>
+          post.id === postId ? updatedPost : post
+        )
+      );
+    } catch (error) {
+      console.error("Error disliking post:", error);
+    }
   };
 
   return (
     <div style={{ padding: "20px" }}>
       <h1>Create a Post</h1>
       <form onSubmit={handleSubmit}>
-        <textarea
-          value={content}
-          onChange={(e) => setContent(e.target.value)}
-          rows={4}
-          cols={50}
-          placeholder="Write your thoughts..."
-        />
-        <br />
+        <div>
+          <input
+            type="text"
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+            placeholder="Your name..."
+            style={{ marginBottom: "10px", padding: "5px" }}
+          />
+        </div>
+        <div>
+          <textarea
+            value={content}
+            onChange={(e) => setContent(e.target.value)}
+            rows={4}
+            cols={50}
+            placeholder="Write your thoughts..."
+            style={{ marginBottom: "10px" }}
+          />
+        </div>
         <button type="submit">Submit</button>
       </form>
 
@@ -51,9 +94,47 @@ export default function Page() {
         {posts.map((post) => (
           <div
             key={post.id}
-            style={{ border: "1px solid #ccc", margin: "10px", padding: "10px" }}
+            style={{
+              border: "1px solid #ccc",
+              margin: "10px",
+              padding: "15px",
+              borderRadius: "5px"
+            }}
           >
-            {post.content}
+            <div style={{ fontWeight: "bold", marginBottom: "5px" }}>
+              {post.username}
+            </div>
+            <div style={{ marginBottom: "10px" }}>
+              {post.content}
+            </div>
+            <div style={{ display: "flex", gap: "10px", alignItems: "center" }}>
+              <button
+                onClick={() => handleLike(post.id)}
+                style={{
+                  padding: "5px 10px",
+                  backgroundColor: "#4CAF50",
+                  color: "white",
+                  border: "none",
+                  borderRadius: "3px",
+                  cursor: "pointer"
+                }}
+              >
+                👍 {post.likes}
+              </button>
+              <button
+                onClick={() => handleDislike(post.id)}
+                style={{
+                  padding: "5px 10px",
+                  backgroundColor: "#f44336",
+                  color: "white",
+                  border: "none",
+                  borderRadius: "3px",
+                  cursor: "pointer"
+                }}
+              >
+                👎 {post.dislikes}
+              </button>
+            </div>
           </div>
         ))}
       </div>

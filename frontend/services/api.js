@@ -1,23 +1,28 @@
+// services/api.js
+import axios from 'axios';
+
+const API_BASE_URL = 'http://localhost:8000';
+
 // Create post
-const createPost = async (username, content) => {
-  const response = await axios.post('/api/posts/', { username, content });
+export const createPost = async (username, content) => {
+  const response = await axios.post(`${API_BASE_URL}/api/posts/`, { username, content });
   return response.data;
 };
 
 // Get all posts
-const getPosts = async () => {
-  const response = await axios.get('/api/posts/');
+export const getPosts = async () => {
+  const response = await axios.get(`${API_BASE_URL}/api/posts/`);
   return response.data;
 };
 
 // Like post
-const likePost = async (postId) => {
-  const response = await axios.patch(`/api/posts/${postId}/like/`);
+export const likePost = async (postId) => {
+  const response = await axios.patch(`${API_BASE_URL}/api/posts/${postId}/like/`);
   return response.data;
 };
 
 // Dislike post
-const dislikePost = async (postId) => {
-  const response = await axios.patch(`/api/posts/${postId}/dislike/`);
+export const dislikePost = async (postId) => {
+  const response = await axios.patch(`${API_BASE_URL}/api/posts/${postId}/dislike/`);
   return response.data;
 };
