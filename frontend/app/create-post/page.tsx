@@ -20,11 +20,9 @@ export default function CreatePostPage() {
       await createPost(username.trim(), content.trim());
       setContent("");
       setUsername("");
-      // Redirect to main page after successful creation
       router.push("/");
     } catch (error) {
       console.error("Error creating post:", error);
-      // You could add error state here to show user feedback
     } finally {
       setIsSubmitting(false);
     }
