@@ -10,7 +10,9 @@ class PostTests(TestCase):
         self.post = Post.objects.create(content="Hello world!")
 
     def test_anonymous_username(self):
-        response = self.client.post("/api/posts/", {"content": "Test content", "username": ""}, format="json")
+        response = self.client.post(
+            "/api/posts/", {"content": "Test content", "username": ""}, format="json"
+        )
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         self.assertEqual(response.data["username"], "Anonymous")
 
@@ -25,4 +27,3 @@ class PostTests(TestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.post.refresh_from_db()
         self.assertEqual(self.post.dislikes, 1)
-
