@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { createPost } from '../../services/api.js';
@@ -17,7 +17,14 @@ export default function CreatePostPage() {
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!content.trim() || !title.trim()) return;
+    if (!title.trim()) {
+      setError('Title is required.');
+      return;
+    }
+    if (!content.trim()) {
+      setError('Content cannot be empty.');
+      return;
+    }
 
     setIsSubmitting(true);
     try {
@@ -125,7 +132,7 @@ export default function CreatePostPage() {
               fontSize: '16px',
             }}
             disabled={isSubmitting}
-            required
+            //required
           />
         </div>
 
@@ -156,13 +163,13 @@ export default function CreatePostPage() {
               resize: 'vertical',
             }}
             disabled={isSubmitting}
-            required
+            //required
           />
         </div>
 
         <button
           type="submit"
-          disabled={isSubmitting || !content.trim() || !title.trim()}
+          disabled={isSubmitting}
           style={{
             padding: '12px 30px',
             backgroundColor: isSubmitting ? '#6c757d' : '#007bff',
@@ -172,7 +179,7 @@ export default function CreatePostPage() {
             fontSize: '16px',
             fontWeight: 'bold',
             cursor: isSubmitting ? 'not-allowed' : 'pointer',
-            opacity: !content.trim() || !title.trim() ? 0.6 : 1,
+            // opacity: !content.trim() || !title.trim() ? 0.6 : 1,
           }}
         >
           {isSubmitting ? 'Creating Post...' : 'Create Post'}
