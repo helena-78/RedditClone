@@ -1,72 +1,83 @@
-"use client";
+'use client';
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
-import Link from "next/link";
-import { createPost } from "../../services/api.js";
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import Link from 'next/link';
+import { createPost } from '../../services/api.js';
+import ErrorPopup from '../../components/ErrorPopup';
 
 export default function CreatePostPage() {
-  const [content, setContent] = useState<string>("");
-  const [username, setUsername] = useState<string>("");
-  const [title, setTitle] = useState<string>("");
+  const [content, setContent] = useState<string>('');
+  const [username, setUsername] = useState<string>('');
+  const [title, setTitle] = useState<string>('');
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  const [error, setError] = useState<string | null>(null);
+
   const router = useRouter();
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!content.trim()) return;
+    if (!content.trim() || !title.trim()) return;
 
     setIsSubmitting(true);
     try {
       await createPost(username.trim(), title.trim(), content.trim());
-      setContent("");
-      setTitle("");
-      setUsername("");
-      router.push("/");
-    } catch (error) {
-      console.error("Error creating post:", error);
+      setContent('');
+      setTitle('');
+      setUsername('');
+      router.push('/');
+    } catch (err) {
+      setError('Error creating post. Please try again.');
+      console.error(err);
     } finally {
       setIsSubmitting(false);
     }
   };
 
   return (
-    <div style={{ padding: "20px", maxWidth: "600px", margin: "0 auto" }}>
-      <div style={{
-        display: "flex",
-        justifyContent: "space-between",
-        alignItems: "center",
-        marginBottom: "20px"
-      }}>
+    <div style={{ padding: '20px', maxWidth: '600px', margin: '0 auto' }}>
+      {error && <ErrorPopup message={error} onClose={() => setError(null)} />}
+
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          marginBottom: '20px',
+        }}
+      >
         <h1>Create a Post</h1>
         <Link
           href="/"
           style={{
-            padding: "8px 16px",
-            backgroundColor: "#6c757d",
-            color: "white",
-            textDecoration: "none",
-            borderRadius: "3px"
+            padding: '8px 16px',
+            backgroundColor: '#6c757d',
+            color: 'white',
+            textDecoration: 'none',
+            borderRadius: '3px',
           }}
         >
           ← Back to Posts
         </Link>
       </div>
 
-      <form onSubmit={handleSubmit} style={{
-        backgroundColor: "#f8f9fa",
-        padding: "30px",
-        borderRadius: "8px",
-        border: "1px solid #dee2e6"
-      }}>
-        <div style={{ marginBottom: "20px" }}>
+      <form
+        onSubmit={handleSubmit}
+        style={{
+          backgroundColor: '#f8f9fa',
+          padding: '30px',
+          borderRadius: '8px',
+          border: '1px solid #dee2e6',
+        }}
+      >
+        <div style={{ marginBottom: '20px' }}>
           <label
             htmlFor="username"
             style={{
-              display: "block",
-              marginBottom: "8px",
-              fontWeight: "bold",
-              color: "#333"
+              display: 'block',
+              marginBottom: '8px',
+              fontWeight: 'bold',
+              color: '#333',
             }}
           >
             Your Name:
@@ -78,24 +89,24 @@ export default function CreatePostPage() {
             onChange={(e) => setUsername(e.target.value)}
             placeholder="Enter your name..."
             style={{
-              width: "100%",
-              padding: "10px",
-              borderRadius: "4px",
-              border: "1px solid #ccc",
-              fontSize: "16px"
+              width: '100%',
+              padding: '10px',
+              borderRadius: '4px',
+              border: '1px solid #ccc',
+              fontSize: '16px',
             }}
             disabled={isSubmitting}
-            // required
           />
         </div>
-          <div style={{ marginBottom: "20px" }}>
+
+        <div style={{ marginBottom: '20px' }}>
           <label
             htmlFor="title"
             style={{
-              display: "block",
-              marginBottom: "8px",
-              fontWeight: "bold",
-              color: "#333"
+              display: 'block',
+              marginBottom: '8px',
+              fontWeight: 'bold',
+              color: '#333',
             }}
           >
             Title:
@@ -107,25 +118,25 @@ export default function CreatePostPage() {
             onChange={(e) => setTitle(e.target.value)}
             placeholder="Enter post title..."
             style={{
-              width: "100%",
-              padding: "10px",
-              borderRadius: "4px",
-              border: "1px solid #ccc",
-              fontSize: "16px"
+              width: '100%',
+              padding: '10px',
+              borderRadius: '4px',
+              border: '1px solid #ccc',
+              fontSize: '16px',
             }}
             disabled={isSubmitting}
             required
           />
         </div>
 
-        <div style={{ marginBottom: "20px" }}>
+        <div style={{ marginBottom: '20px' }}>
           <label
             htmlFor="content"
             style={{
-              display: "block",
-              marginBottom: "8px",
-              fontWeight: "bold",
-              color: "#333"
+              display: 'block',
+              marginBottom: '8px',
+              fontWeight: 'bold',
+              color: '#333',
             }}
           >
             Your Post:
@@ -137,12 +148,12 @@ export default function CreatePostPage() {
             rows={6}
             placeholder="Write your thoughts..."
             style={{
-              width: "100%",
-              padding: "10px",
-              borderRadius: "4px",
-              border: "1px solid #ccc",
-              fontSize: "16px",
-              resize: "vertical"
+              width: '100%',
+              padding: '10px',
+              borderRadius: '4px',
+              border: '1px solid #ccc',
+              fontSize: '16px',
+              resize: 'vertical',
             }}
             disabled={isSubmitting}
             required
@@ -153,18 +164,18 @@ export default function CreatePostPage() {
           type="submit"
           disabled={isSubmitting || !content.trim() || !title.trim()}
           style={{
-            padding: "12px 30px",
-            backgroundColor: isSubmitting ? "#6c757d" : "#007bff",
-            color: "white",
-            border: "none",
-            borderRadius: "4px",
-            fontSize: "16px",
-            fontWeight: "bold",
-            cursor: isSubmitting ? "not-allowed" : "pointer",
-            opacity: (!content.trim() || !title.trim()) ? 0.6 : 1
+            padding: '12px 30px',
+            backgroundColor: isSubmitting ? '#6c757d' : '#007bff',
+            color: 'white',
+            border: 'none',
+            borderRadius: '4px',
+            fontSize: '16px',
+            fontWeight: 'bold',
+            cursor: isSubmitting ? 'not-allowed' : 'pointer',
+            opacity: !content.trim() || !title.trim() ? 0.6 : 1,
           }}
         >
-          {isSubmitting ? "Creating Post..." : "Create Post"}
+          {isSubmitting ? 'Creating Post...' : 'Create Post'}
         </button>
       </form>
     </div>
