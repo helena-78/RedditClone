@@ -171,6 +171,11 @@ venv.bak/
 # mkdocs documentation
 /site
 
+#Prettier conf
+frontend/.prettierrc
+frontend/.prettierignore
+
+
 # mypy
 .mypy_cache/
 .dmypy.json
