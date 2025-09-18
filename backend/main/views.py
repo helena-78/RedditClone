@@ -9,14 +9,14 @@ class PostViewSet(viewsets.ModelViewSet):
     queryset = Post.objects.all()
     serializer_class = PostSerializer
 
-    @action(detail=True, methods=['patch'])
+    @action(detail=True, methods=["patch"])
     def like(self, request, pk=None):
         post = self.get_object()
         post.likes += 1
         post.save()
         return Response(self.get_serializer(post).data)
 
-    @action(detail=True, methods=['patch'])
+    @action(detail=True, methods=["patch"])
     def dislike(self, request, pk=None):
         post = self.get_object()
         post.dislikes += 1
