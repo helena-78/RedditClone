@@ -14,11 +14,11 @@ export default function CreatePostPage() {
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!content.trim() || !username.trim()) return;
+    if (!content.trim()) return;
 
     setIsSubmitting(true);
     try {
-      await createPost(username.trim(), content.trim());
+      await createPost(username.trim(), title.trim(), content.trim());
       setContent("");
       setTitle("");
       setUsername("");
