@@ -95,7 +95,7 @@ export default function Page() {
                 margin: "10px 0",
                 padding: "15px",
                 borderRadius: "5px",
-                backgroundColor: "#fff"
+                backgroundColor: "var(--background)"
               }}
             >
               <div style={{ fontWeight: "bold", marginBottom: "5px" }}>
