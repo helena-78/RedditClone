@@ -19,6 +19,10 @@ export const createPost = async (username, title, content) => {
   return response.data;
 };
 
+// export const createPost = async (username, title, content) => {
+//   throw new Error("Test error in createPost");
+// };
+
 // Get all posts
 export const getPosts = async () => {
   const response = await axios.get(`${API_BASE_URL}/api/posts/`);
