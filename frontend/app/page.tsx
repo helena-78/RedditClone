@@ -6,6 +6,7 @@ import { createPost, getPosts, likePost, dislikePost } from "../services/api.js"
 interface Post {
   id: number;
   username: string;
+  title: string;
   content: string;
   likes: number;
   dislikes: number;
@@ -14,6 +15,7 @@ interface Post {
 export default function Page() {
   const [posts, setPosts] = useState<Post[]>([]);
   const [content, setContent] = useState<string>("");
+  const [title, setTitle] = useState<string>("");
   const [username, setUsername] = useState<string>("");
 
   const fetchPosts = async () => {
@@ -28,9 +30,11 @@ export default function Page() {
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!content) return;
+    if (!title) return;
 
-    await createPost(username, content);
+    await createPost(username, title, content);
     setContent("");
+    setTitle("");
     setUsername("");
     fetchPosts();
   };
@@ -73,6 +77,15 @@ export default function Page() {
             value={username}
             onChange={(e) => setUsername(e.target.value)}
             placeholder="Your name..."
+            style={{ marginBottom: "10px", padding: "5px" }}
+          />
+        </div>
+          <div>
+          <input
+            type="text"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder="Title..."
             style={{ marginBottom: "10px", padding: "5px" }}
           />
         </div>

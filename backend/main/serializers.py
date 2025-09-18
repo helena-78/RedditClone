@@ -4,7 +4,7 @@ from .models import Post
 class PostSerializer(serializers.ModelSerializer):
     class Meta:
         model = Post
-        fields = ['id', 'username', 'content', 'likes', 'dislikes']
+        fields = ['id', 'username', 'title', 'content', 'likes', 'dislikes']
 
     def validate_username(self, value):
         # Replace empty username with 'Anonymous'
