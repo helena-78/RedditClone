@@ -7,4 +7,5 @@ class Post(models.Model):
     content = models.TextField()
     likes = models.IntegerField(default=0)
     dislikes = models.IntegerField(default=0)
+    image = models.ImageField(upload_to='post_images/', blank=True, null=True) #allows text-only or image-only posts
     created_at = models.DateTimeField(auto_now_add=True)
