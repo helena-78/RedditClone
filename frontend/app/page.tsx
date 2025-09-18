@@ -7,6 +7,7 @@ import { getPosts, likePost, dislikePost } from "../services/api.js";
 interface Post {
   id: number;
   username: string;
+  title: string;
   content: string;
   likes: number;
   dislikes: number;
@@ -99,6 +100,9 @@ export default function Page() {
             >
               <div style={{ fontWeight: "bold", marginBottom: "5px" }}>
                 {post.username}
+              </div>
+                <div style={{ fontWeight: "bold", marginBottom: "5px" }}>
+                {post.title}
               </div>
               <div style={{ marginBottom: "10px" }}>
                 {post.content}

@@ -8,17 +8,19 @@ import { createPost } from "../../services/api.js";
 export default function CreatePostPage() {
   const [content, setContent] = useState<string>("");
   const [username, setUsername] = useState<string>("");
+  const [title, setTitle] = useState<string>("");
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const router = useRouter();
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!content.trim() || !username.trim()) return;
+    if (!content.trim()) return;
 
     setIsSubmitting(true);
     try {
-      await createPost(username.trim(), content.trim());
+      await createPost(username.trim(), title.trim(), content.trim());
       setContent("");
+      setTitle("");
       setUsername("");
       router.push("/");
     } catch (error) {
@@ -83,6 +85,35 @@ export default function CreatePostPage() {
               fontSize: "16px"
             }}
             disabled={isSubmitting}
+            // required
+          />
+        </div>
+          <div style={{ marginBottom: "20px" }}>
+          <label
+            htmlFor="title"
+            style={{
+              display: "block",
+              marginBottom: "8px",
+              fontWeight: "bold",
+              color: "#333"
+            }}
+          >
+            Title:
+          </label>
+          <input
+            id="title"
+            type="text"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder="Enter post title..."
+            style={{
+              width: "100%",
+              padding: "10px",
+              borderRadius: "4px",
+              border: "1px solid #ccc",
+              fontSize: "16px"
+            }}
+            disabled={isSubmitting}
             required
           />
         </div>
@@ -120,7 +151,7 @@ export default function CreatePostPage() {
 
         <button
           type="submit"
-          disabled={isSubmitting || !content.trim() || !username.trim()}
+          disabled={isSubmitting || !content.trim() || !title.trim()}
           style={{
             padding: "12px 30px",
             backgroundColor: isSubmitting ? "#6c757d" : "#007bff",
@@ -130,7 +161,7 @@ export default function CreatePostPage() {
             fontSize: "16px",
             fontWeight: "bold",
             cursor: isSubmitting ? "not-allowed" : "pointer",
-            opacity: (!content.trim() || !username.trim()) ? 0.6 : 1
+            opacity: (!content.trim() || !title.trim()) ? 0.6 : 1
           }}
         >
           {isSubmitting ? "Creating Post..." : "Create Post"}
