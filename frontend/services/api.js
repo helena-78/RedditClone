@@ -7,11 +7,11 @@ const API_BASE_URL = 'http://localhost:8000';
 export const createPost = async (username, title, content) => {
   const data = { content };
 
-  if (username && username.trim() !== "") {
+  if (username && username.trim() !== '') {
     data.username = username;
   }
 
-   if (title && title.trim() !== "") {
+  if (title && title.trim() !== '') {
     data.title = title;
   }
 
@@ -25,11 +25,19 @@ export const getPosts = async () => {
   return response.data;
 };
 
+// export const getPosts = async () => {
+//   throw new Error('Test error in getPosts');
+// };
+
 // Like post
 export const likePost = async (postId) => {
   const response = await axios.patch(`${API_BASE_URL}/api/posts/${postId}/like/`);
   return response.data;
 };
+
+// export const likePost = async (postId) => {
+//   throw new Error('Test error in likePost');
+// };
 
 // Dislike post
 export const dislikePost = async (postId) => {
