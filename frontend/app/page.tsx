@@ -117,6 +117,9 @@ export default function Page() {
             <div style={{ fontWeight: "bold", marginBottom: "5px" }}>
               {post.username}
             </div>
+              <div style={{ fontWeight: "bold", marginBottom: "5px" }}>
+              {post.title}
+            </div>
             <div style={{ marginBottom: "10px" }}>
               {post.content}
             </div>
