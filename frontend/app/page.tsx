@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import Link from "next/link";
 import { getPosts, likePost, dislikePost } from "../services/api.js";
 
 interface Post {
@@ -12,7 +11,7 @@ interface Post {
   dislikes: number;
 }
 
-export default function MainPage() {
+export default function Page() {
   const [posts, setPosts] = useState<Post[]>([]);
 
   const fetchPosts = async () => {
@@ -27,6 +26,7 @@ export default function MainPage() {
   const handleLike = async (postId: number) => {
     try {
       const updatedPost = await likePost(postId);
+      // Update the specific post in the state
       setPosts(prevPosts =>
         prevPosts.map(post =>
           post.id === postId ? updatedPost : post
@@ -40,6 +40,7 @@ export default function MainPage() {
   const handleDislike = async (postId: number) => {
     try {
       const updatedPost = await dislikePost(postId);
+      // Update the specific post in the state
       setPosts(prevPosts =>
         prevPosts.map(post =>
           post.id === postId ? updatedPost : post
@@ -50,7 +51,7 @@ export default function MainPage() {
     }
   };
 
-  return (
+ return (
     <div style={{ padding: "20px" }}>
       <div style={{
         display: "flex",
