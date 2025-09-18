@@ -5,7 +5,13 @@ const API_BASE_URL = 'http://localhost:8000';
 
 // Create post
 export const createPost = async (username, content) => {
-  const response = await axios.post(`${API_BASE_URL}/api/posts/`, { username, content });
+  const data = { content };
+
+  if (username && username.trim() !== "") {
+    data.username = username;
+  }
+
+  const response = await axios.post(`${API_BASE_URL}/api/posts/`, data);
   return response.data;
 };
 
