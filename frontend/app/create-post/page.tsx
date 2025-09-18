@@ -54,7 +54,7 @@ export default function CreatePostPage() {
       </div>
 
       <form onSubmit={handleSubmit} style={{
-        backgroundColor: "#f8f9fa",
+        backgroundColor: "var(--background)",
         padding: "30px",
         borderRadius: "8px",
         border: "1px solid #dee2e6"
