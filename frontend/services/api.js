@@ -20,7 +20,7 @@ export const createPost = async (username, title, content) => {
 };
 
 // export const createPost = async (username, title, content) => {
-//   throw new Error("Test error in createPost");
+//   throw new Error("Test error in creating a post");
 // };
 
 // Get all posts
