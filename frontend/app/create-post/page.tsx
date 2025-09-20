@@ -12,20 +12,30 @@ export default function CreatePostPage() {
   const [title, setTitle] = useState<string>('');
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
+  const [image, setImage] = useState(null);
 
   const router = useRouter();
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!content.trim() || !title.trim()) return;
+    if (!username.trim() && !title.trim() && !content.trim() && !image) return;
 
     setIsSubmitting(true);
     try {
-      await createPost(username.trim(), title.trim(), content.trim());
-      setContent('');
-      setTitle('');
-      setUsername('');
-      router.push('/');
+         const formData = new FormData();
+         if (username.trim()) formData.append("username", username.trim());
+         if (title.trim()) formData.append("title", title.trim());
+         if (content.trim()) formData.append("content", content.trim());
+         if (image) formData.append("image", image);
+
+         await createPost(formData);
+
+        // Reset form
+        setContent('');
+        setTitle('');
+        setUsername('');
+        setImage(null);
+        router.push('/');
     } catch (err) {
       setError('Error creating post. Please try again.');
       console.error(err);
@@ -154,6 +164,18 @@ export default function CreatePostPage() {
             }}
             disabled={isSubmitting}
             required
+          />
+        </div>
+        <div style={{ marginBottom: "20px" }}>
+          <label htmlFor="image">
+            Image (optional):
+          </label>
+          <input
+            id="image"
+            type="file"
+            accept="image/*"
+            onChange={(e) => setImage(e.target.files[0])}
+            disabled={isSubmitting}
           />
         </div>
 
