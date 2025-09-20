@@ -11,6 +11,7 @@ interface Post {
   title: string;
   content: string;
   likes: number;
+  image?: string | null;
   dislikes: number;
 }
 
@@ -104,8 +105,17 @@ export default function Page() {
               }}
             >
               <div style={{ fontWeight: 'bold', marginBottom: '5px' }}>{post.username}</div>
-              <div style={{ fontWeight: 'bold', marginBottom: '5px' }}>{post.title}</div>
-              <div style={{ marginBottom: '10px' }}>{post.content}</div>
+              {post.title && <div style={{ fontWeight: 'bold', marginBottom: '5px' }}>{post.title}</div>}
+              {post.content && <div style={{ marginBottom: '10px' }}>{post.content}</div>}
+              {post.image && (
+                <div style={{ marginBottom: '10px' }}>
+                  <img
+                    src={`${post.image}`} // make sure backend returns MEDIA_URL path
+                    alt="Post image"
+                    style={{ maxWidth: '100%', borderRadius: '5px' }}
+                  />
+                </div>
+              )}
               <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
                 <button
                   onClick={() => handleLike(post.id)}
