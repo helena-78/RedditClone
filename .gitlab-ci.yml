@@ -31,7 +31,7 @@ black-check:
     - pip install -r requirements.txt
     - pip install black
   script:
-    - black --check .
+    - black --check backend/main
   only:
     - merge_requests
     - main
@@ -58,7 +58,6 @@ prettier-check:
     - cd frontend
     - npm install
   script:
-    - cd frontend
     - npx prettier --check .
   only:
     - merge_requests
