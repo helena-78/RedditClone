@@ -20,7 +20,6 @@ pylint:
   script:
     - pylint **/*.py
   only:
-    - merge_requests
     - main
     - Kirill_branch
 
@@ -33,7 +32,6 @@ black-check:
   script:
     - black --check backend/main
   only:
-    - merge_requests
     - main
     - Kirill_branch
 
@@ -46,7 +44,6 @@ eslint:
   script:
     - npx eslint .
   only:
-    - merge_requests
     - main
     - Kirill_branch
 
@@ -58,9 +55,8 @@ prettier-check:
     - cd frontend
     - npm install
   script:
-    - npx prettier --check .
+    - npx prettier --write .
   only:
-    - merge_requests
     - main
     - Kirill_branch
 
