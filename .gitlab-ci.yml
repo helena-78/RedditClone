@@ -44,7 +44,6 @@ eslint:
     - cd frontend
     - npm install
   script:
-    - cd frontend
     - npx eslint .
   only:
     - merge_requests
