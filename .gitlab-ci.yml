@@ -60,6 +60,19 @@ prettier-check:
     - main
     - Kirill_branch
 
+unit-tests:
+  stage: test
+  image: python:3.12
+  before_script:
+    - pip install -r requirements.txt
+    - cd backend
+  script:
+    - python manage.py test
+  only:
+    - main
+    - Kirill_branch
+
+
 hello_world:
   stage: test
   script:
