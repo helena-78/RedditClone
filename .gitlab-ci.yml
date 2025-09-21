@@ -6,7 +6,61 @@
 # Note that environment variables can be set in several places
 # See https://docs.gitlab.com/ee/ci/variables/#cicd-variable-precedence
 stages:
+  - lint
+  - format
   - test
+  - sast
+
+pylint:
+  stage: lint
+  image: python:3.12
+  before_script:
+    - pip install -r requirements.txt
+    - pip install pylint
+  script:
+    - pylint **/*.py
+  only:
+    - merge_requests
+    - main
+    - Kirill_branch
+
+black-check:
+  stage: format
+  image: python:3.12
+  before_script:
+    - pip install -r requirements.txt
+    - pip install black
+  script:
+    - black --check .
+  only:
+    - merge_requests
+    - main
+    - Kirill_branch
+
+eslint:
+  stage: lint
+  image: node:22
+  before_script:
+    - npm install
+  script:
+    - npx eslint .
+  only:
+    - merge_requests
+    - main
+    - Kirill_branch
+
+
+prettier-check:
+  stage: format
+  image: node:22
+  before_script:
+    - npm install
+  script:
+    - npx prettier --check .
+  only:
+    - merge_requests
+    - main
+    - Kirill_branch
 
 hello_world:
   stage: test
