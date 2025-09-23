@@ -55,7 +55,7 @@ prettier-check:
     - cd frontend
     - npm install
   script:
-    - npx prettier --write .
+    - npx prettier .
   only:
     - main
     - Kirill_branch
