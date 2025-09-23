@@ -97,12 +97,14 @@ export default function Page() {
             <div
               key={post.id}
               style={{
-                border: "1px solid #ccc",
-                margin: "10px 0",
-                padding: "15px",
-                borderRadius: "5px",
-                backgroundColor: "var(--background)"
-              }}
+                    border: "1px solid #ccc",
+                    margin: "10px auto",
+                    padding: "15px",
+                    borderRadius: "5px",
+                    backgroundColor: "var(--background)",
+                    maxWidth: "600px",
+                    width: "50%",
+                  }}
             >
               <div style={{ fontWeight: 'bold', marginBottom: '5px' }}>{post.username}</div>
               {post.title && <div style={{ fontWeight: 'bold', marginBottom: '5px' }}>{post.title}</div>}
@@ -110,9 +112,14 @@ export default function Page() {
               {post.image && (
                 <div style={{ marginBottom: '10px' }}>
                   <img
-                    src={`${post.image}`} // make sure backend returns MEDIA_URL path
+                    src={`${post.image}`}
                     alt="Post image"
-                    style={{ maxWidth: '100%', borderRadius: '5px' }}
+                    style={{
+                        maxWidth: "100%",
+                        height: "auto",
+                        borderRadius: "5px",
+                        display: "block",
+                    }}
                   />
                 </div>
               )}
