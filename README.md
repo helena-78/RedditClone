@@ -41,7 +41,7 @@ The project consists of two main parts: frontend and backend. Both are developed
 
 ## Tech Stack Overview
 
-Frontend: Next.js, TypeScript, ESLint, Prettier
+Frontend: Next.js, TypeScript, JavaScript, HTML, CSS
 
 Backend: Django REST Framework, Python
 
