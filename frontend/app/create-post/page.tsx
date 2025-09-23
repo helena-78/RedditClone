@@ -18,7 +18,7 @@ export default function CreatePostPage() {
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!username.trim() && !title.trim() && !content.trim() && !image) return;
+    // if (!username.trim() && !title.trim() && !content.trim() && !image) return;
     if (!title.trim()) {
       setError('Title is required.');
       return;
@@ -30,20 +30,20 @@ export default function CreatePostPage() {
 
     setIsSubmitting(true);
     try {
-         const formData = new FormData();
-         if (username.trim()) formData.append("username", username.trim());
-         if (title.trim()) formData.append("title", title.trim());
-         if (content.trim()) formData.append("content", content.trim());
-         if (image) formData.append("image", image);
+      const formData = new FormData();
+      if (username.trim()) formData.append('username', username.trim());
+      if (title.trim()) formData.append('title', title.trim());
+      if (content.trim()) formData.append('content', content.trim());
+      if (image) formData.append('image', image);
 
-         await createPost(formData);
+      await createPost(formData);
 
-        // Reset form
-        setContent('');
-        setTitle('');
-        setUsername('');
-        setImage(null);
-        router.push('/');
+      // Reset form
+      setContent('');
+      setTitle('');
+      setUsername('');
+      setImage(null);
+      router.push('/');
     } catch (err) {
       setError('Error creating post. Please try again.');
       console.error(err);
@@ -79,13 +79,16 @@ export default function CreatePostPage() {
         </Link>
       </div>
 
-      <form onSubmit={handleSubmit} style={{
-        backgroundColor: "var(--background)",
-        padding: "30px",
-        borderRadius: "8px",
-        border: "1px solid #dee2e6"
-      }}>
-        <div style={{ marginBottom: "20px" }}>
+      <form
+        onSubmit={handleSubmit}
+        style={{
+          backgroundColor: 'var(--background)',
+          padding: '30px',
+          borderRadius: '8px',
+          border: '1px solid #dee2e6',
+        }}
+      >
+        <div style={{ marginBottom: '20px' }}>
           <label
             htmlFor="username"
             style={{
@@ -174,10 +177,8 @@ export default function CreatePostPage() {
             //required
           />
         </div>
-        <div style={{ marginBottom: "20px" }}>
-          <label htmlFor="image">
-            Image (optional):
-          </label>
+        <div style={{ marginBottom: '20px' }}>
+          <label htmlFor="image">Image (optional):</label>
           <input
             id="image"
             type="file"
@@ -189,7 +190,7 @@ export default function CreatePostPage() {
 
         <button
           type="submit"
-          disabled={isSubmitting || !content.trim() || !title.trim()}
+          disabled={isSubmitting}
           style={{
             padding: '12px 30px',
             backgroundColor: isSubmitting ? '#6c757d' : '#007bff',
@@ -199,7 +200,7 @@ export default function CreatePostPage() {
             fontSize: '16px',
             fontWeight: 'bold',
             cursor: isSubmitting ? 'not-allowed' : 'pointer',
-            opacity: !content.trim() || !title.trim() ? 0.6 : 1,
+            // opacity: !content.trim() || !title.trim() ? 0.6 : 1,
           }}
         >
           {isSubmitting ? 'Creating Post...' : 'Create Post'}
