@@ -23,10 +23,14 @@ export default function CreatePostPage() {
       setError('Title is required.');
       return;
     }
-    if (!content.trim()) {
-      setError('Content cannot be empty.');
+    if (!content.trim() && !image) {
+      setError('Please add text or an image to create a post.');
       return;
     }
+    // if (!content.trim()) {
+    //   setError('Content cannot be empty.');
+    //   return;
+    // }
 
     setIsSubmitting(true);
     try {
@@ -183,7 +187,16 @@ export default function CreatePostPage() {
             id="image"
             type="file"
             accept="image/*"
-            onChange={(e) => setImage(e.target.files[0])}
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              if (file && file.size > 2 * 1024 * 1024) {
+                // 2 MB
+                setError('Image is too large. Maximum size is 2MB.');
+                e.target.value = '';
+              } else {
+                setImage(file || null);
+              }
+            }}
             disabled={isSubmitting}
           />
         </div>
