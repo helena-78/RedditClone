@@ -23,10 +23,14 @@ export default function CreatePostPage() {
       setError('Title is required.');
       return;
     }
-    if (!content.trim()) {
-      setError('Content cannot be empty.');
+    if (!content.trim() && !image) {
+      setError('Please add text or an image to create a post.');
       return;
     }
+    // if (!content.trim()) {
+    //   setError('Content cannot be empty.');
+    //   return;
+    // }
 
     setIsSubmitting(true);
     try {
