@@ -197,7 +197,7 @@ Automated security vulnerability scanning using GitLab's built-in Security/SAST.
 
 ## AI Usage
 
-### AI tools used: Claude (Anthropic) and ChatGPT for fixing problems with code and structuring documentation.
+#### AI tools used: Claude (Anthropic) and ChatGPT for fixing problems with code and structuring documentation.
 
 #### AI-Assisted Areas:
 
