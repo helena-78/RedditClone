@@ -115,18 +115,18 @@ successful-project/
 
 For detailed information, see Technical Design Document (TECHNICAL_DESIGN.md) for architecture, component interactions, and system design.
 
-## Development Commands
+## Development Commands and Hot-Reloadable Development
 
 ### Backend
 ```bash
-python manage.py runserver    # Start dev server
+python manage.py runserver    # Start dev server with auto-reload on http://localhost:8000
 python manage.py migrate      # Apply migrations
 python manage.py test         # Run tests
 ```
 
 ### Frontend
 ```bash
-npm run dev      # Start dev server
+npm run dev      # Start dev server with hot reload on http://localhost:3000
 npm run build    # Build for production
 npm run lint     # Run ESLint
 ```
