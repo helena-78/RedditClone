@@ -68,7 +68,7 @@ At this stage of development we are using Django's built-in file handling with I
 
 ## API Documentation
 
-### Base URL: http://localhost:8000/api/
+#### Base URL: http://localhost:8000/api/
 
 ### Endpoints:
 
@@ -97,7 +97,7 @@ Response: Updated post object
 Request Body: None  
 Response: Updated post object
 
-### Request/Response Example: POST /api/posts/
+#### Request/Response Example: POST /api/posts/
 
 Request:  
 const formData \= new FormData();  
@@ -197,7 +197,7 @@ Automated security vulnerability scanning using GitLab's built-in Security/SAST.
 
 ## AI Usage
 
-## AI tools used: Claude (Anthropic) and ChatGPT for fixing problems with code and structuring documentation.
+### AI tools used: Claude (Anthropic) and ChatGPT for fixing problems with code and structuring documentation.
 
 #### AI-Assisted Areas:
 
