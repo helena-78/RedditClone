@@ -5,7 +5,7 @@ from django.db import models
 class Post(models.Model):
     username = models.CharField(max_length=100, default="Anonymous")
     title = models.CharField(max_length=100)
-    content = models.TextField()
+    content = models.TextField(blank=True, null=True)
     likes = models.IntegerField(default=0)
     dislikes = models.IntegerField(default=0)
     image = models.ImageField(
