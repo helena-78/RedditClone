@@ -7,8 +7,7 @@ class PostSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Post
-        fields = ['id', 'username', 'title', 'image', 'content', 'likes', 'dislikes']
-
+        fields = ["id", "username", "title", "image", "content", "likes", "dislikes"]
 
     def validate_username(self, value):
         # Replace empty username with 'Anonymous'
@@ -18,4 +17,3 @@ class PostSerializer(serializers.ModelSerializer):
         if not validated_data.get("username") or not validated_data["username"].strip():
             validated_data["username"] = "Anonymous"
         return super().create(validated_data)
-
