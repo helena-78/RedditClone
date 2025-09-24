@@ -13,6 +13,12 @@ class PostSerializer(serializers.ModelSerializer):
         # Replace empty username with 'Anonymous'
         return value if value.strip() else "Anonymous"
 
+    def validate_image(self, value):
+        max_size = 2 * 1024 * 1024  # 2 MB
+        if value and value.size > max_size:
+            raise serializers.ValidationError("Image is too large. Maximum size is 2MB.")
+        return value
+
     def create(self, validated_data):
         if not validated_data.get("username") or not validated_data["username"].strip():
             validated_data["username"] = "Anonymous"
