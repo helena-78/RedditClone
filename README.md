@@ -1,4 +1,4 @@
-# Successful Project - Social Media Platform
+# Project Description
 
 A full-stack social media platform built with Next.js and Django REST Framework, allowing users to create posts with text and images, and interact through likes and dislikes.
 
