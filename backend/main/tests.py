@@ -11,7 +11,13 @@ class PostTests(TestCase):
 
     def test_anonymous_username(self):
         response = self.client.post(
-            "/api/posts/", {"content": "Test content", "username": ""}, format="json"
+            "/api/posts/",
+            {
+                "content": "Test content",
+                "title": "Test title",
+                "username": ""
+            },
+            format="multipart"
         )
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         self.assertEqual(response.data["username"], "Anonymous")
