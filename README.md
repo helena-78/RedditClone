@@ -1,58 +1,129 @@
-# Project description
+# Successful Project - Social Media Platform
 
-## High-level Structure
-The project consists of two main parts: frontend and backend. Both are developed as separate modules that communicate via API endpoints.
+A full-stack social media platform built with Next.js and Django REST Framework, allowing users to create posts with text and images, and interact through likes and dislikes.
 
-## Frontend
+## Features
 
-- Framework/Library: Next.js 
+- Create posts with text content and optional images
+- Anonymous posting with automatic username assignment
+- Like and dislike system for posts
+- Real-time updates without page refresh
+- Responsive, modern UI design
+- Comprehensive error handling
 
-- Language: TypeScript / JavaScript
+## Architecture
 
-- Purpose: Handles the user interface and client-side logic.
+Decoupled full-stack application:
+- **Frontend**: Next.js (React) on port 3000
+- **Backend**: Django REST Framework on port 8000  
+- **Database**: SQLite (development)
 
-### Important Packages:
+## Tech Stack
 
-- next: "15.5.3",
+### Frontend
+- Next.js 15.5.3 with React 19.1.0
+- TypeScript/JavaScript
+- Axios for API communication
+- ESLint 9.35.0 & Prettier 3.6.2
 
-- react: "19.1.0",
+### Backend
+- Django 5.2.6 with Django REST Framework 3.16.1
+- Python 3.12
+- SQLite database
+- Pillow for image processing
 
-- react-dom: "19.1.0"
+## Quick Start
 
-- eslint "9.35.0" 
+### Prerequisites
+- Node.js v18+
+- Python v3.12+
 
-- prettier "3.6.2"
+### Installation
 
-## Backend
+1. **Clone the repository**
+   ```bash
+   git clone <your-repository-url>
+   cd successful-project
+   ```
 
-- Framework/Library: Django REST Framework
+2. **Backend setup**
+   ```bash
+   cd backend
+   python -m venv venv
+   source venv/bin/activate  # Windows: venv\Scripts\activate
+   pip install Django==5.2.6 djangorestframework==3.16.1 Pillow
+   python manage.py migrate
+   python manage.py runserver
+   ```
 
-- Language: Python 3.12
+3. **Frontend setup** (new terminal)
+   ```bash
+   cd frontend
+   npm install
+   npm run dev
+   ```
 
-- Purpose: Provides API endpoints for frontend consumption, handles database operations and business logic.
+4. **Access the application**
+   - Frontend: http://localhost:3000
+   - API: http://localhost:8000/api/
 
-### Important Packages:
+## Basic Usage
 
-- Django v5.2.6
+### Creating Posts
+1. Click "Create New Post" button
+2. Fill in title (username optional)
+3. Add content and/or attach an image
+4. Submit to create the post
 
-- djangorestframework v3.16.1
+### Interacting with Posts
+- Click thumbs up to like a post
+- Click thumbs down to dislike a post
+- View all posts on the main page
 
-- psycopg2 (will be installed for PostgreSQL in future)
+## Testing
 
-## Tech Stack Overview
+```bash
+# Backend tests
+cd backend
+python manage.py test
 
-Frontend: Next.js, TypeScript, JavaScript, HTML, CSS
+# Frontend linting
+cd frontend
+npm run lint
+```
 
-Backend: Django REST Framework, Python
+## Project Structure
 
-Database: SQLite (by now)
+```
+successful-project/
+├── backend/               # Django REST API
+│   ├── main/             # Main app with models, views, etc.
+│   └── manage.py
+├── frontend/             # Next.js application
+│   ├── app/             # Pages and layouts
+│   ├── components/      # Reusable components
+│   └── services/        # API service layer
+└── docs/                # Documentation
+```
 
-Version Control: Git
+## Documentation
 
-Package Management: npm (frontend), pip (backend)
+For detailed information, see:
 
+- Technical Design Document (TECHNICAL_DESIGN.md) - Architecture, component interactions, and system design
 
+## Development Commands
 
+### Backend
+```bash
+python manage.py runserver    # Start dev server
+python manage.py migrate      # Apply migrations
+python manage.py test         # Run tests
+```
 
-
-
+### Frontend
+```bash
+npm run dev      # Start dev server
+npm run build    # Build for production
+npm run lint     # Run ESLint
+```
