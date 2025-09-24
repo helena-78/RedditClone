@@ -91,6 +91,11 @@ python manage.py test
 cd frontend
 npm run lint
 ```
+### Test Coverage
+- Anonymous username handling
+- Post creation validation
+- Like/dislike functionality
+- API endpoint responses
 
 ## Project Structure
 
@@ -108,9 +113,7 @@ successful-project/
 
 ## Documentation
 
-For detailed information, see:
-
-- Technical Design Document (TECHNICAL_DESIGN.md) - Architecture, component interactions, and system design
+For detailed information, see Technical Design Document (TECHNICAL_DESIGN.md) for architecture, component interactions, and system design.
 
 ## Development Commands
 
