@@ -7,7 +7,7 @@ const API_BASE_URL = 'http://localhost:8000';
 export const createPost = async (formData) => {
   const response = await axios.post(`${API_BASE_URL}/api/posts/`, formData, {
     headers: {
-      "Content-Type": "multipart/form-data", // optional; axios handles automatically
+      'Content-Type': 'multipart/form-data', // optional; axios handles automatically
     },
   });
   return response.data;

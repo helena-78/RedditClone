@@ -97,17 +97,19 @@ export default function Page() {
             <div
               key={post.id}
               style={{
-                    border: "1px solid #ccc",
-                    margin: "10px auto",
-                    padding: "15px",
-                    borderRadius: "5px",
-                    backgroundColor: "var(--background)",
-                    maxWidth: "600px",
-                    width: "50%",
-                  }}
+                border: '1px solid #ccc',
+                margin: '10px auto',
+                padding: '15px',
+                borderRadius: '5px',
+                backgroundColor: 'var(--background)',
+                maxWidth: '600px',
+                width: '50%',
+              }}
             >
               <div style={{ fontWeight: 'bold', marginBottom: '5px' }}>{post.username}</div>
-              {post.title && <div style={{ fontWeight: 'bold', marginBottom: '5px' }}>{post.title}</div>}
+              {post.title && (
+                <div style={{ fontWeight: 'bold', marginBottom: '5px' }}>{post.title}</div>
+              )}
               {post.content && <div style={{ marginBottom: '10px' }}>{post.content}</div>}
               {post.image && (
                 <div style={{ marginBottom: '10px' }}>
@@ -115,10 +117,10 @@ export default function Page() {
                     src={`${post.image}`}
                     alt="Post image"
                     style={{
-                        maxWidth: "100%",
-                        height: "auto",
-                        borderRadius: "5px",
-                        display: "block",
+                      maxWidth: '100%',
+                      height: 'auto',
+                      borderRadius: '5px',
+                      display: 'block',
                     }}
                   />
                 </div>
