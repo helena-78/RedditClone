@@ -16,7 +16,9 @@ class PostSerializer(serializers.ModelSerializer):
     def validate_image(self, value):
         max_size = 2 * 1024 * 1024  # 2 MB
         if value and value.size > max_size:
-            raise serializers.ValidationError("Image is too large. Maximum size is 2MB.")
+            raise serializers.ValidationError(
+                "Image is too large. Maximum size is 2MB."
+            )
         return value
 
     def create(self, validated_data):
