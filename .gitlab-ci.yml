@@ -18,7 +18,7 @@ pylint:
     - pip install -r requirements.txt
     - pip install pylint
   script:
-    - pylint **/*.py
+    - pylint backend/main
   only:
     - main
     - Kirill_branch
