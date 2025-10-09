@@ -1,44 +1,60 @@
 // services/api.js
 import axios from 'axios';
 
-const API_BASE_URL = '';
+const API_BASE_URL = 'http://127.0.0.1:8000'; // укажи адрес своего бэка
 
-// Create post
+const api = axios.create({
+  baseURL: API_BASE_URL,
+});
+
+api.interceptors.request.use((config) => {
+  const token = localStorage.getItem('token');
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
+});
+
+// ====================== AUTH ======================
+
+export const registerUser = async (userData) => {
+  const response = await api.post('/api/register/', userData);
+  return response.data;
+};
+
+export const loginUser = async (credentials) => {
+  const response = await api.post('/api/login/', credentials);
+  const { access } = response.data;
+  localStorage.setItem('token', access);
+  return response.data;
+};
+
+export const logoutUser = () => {
+  localStorage.removeItem('token');
+};
+
+// ====================== POSTS ======================
+
 export const createPost = async (formData) => {
-  const response = await axios.post(`${API_BASE_URL}/api/posts/`, formData, {
+  const response = await api.post('/api/posts/', formData, {
     headers: {
-      'Content-Type': 'multipart/form-data', // optional; axios handles automatically
+      'Content-Type': 'multipart/form-data',
     },
   });
   return response.data;
 };
 
-// export const createPost = async (username, title, content) => {
-//   throw new Error("Test error in creating a post");
-// };
-
-// Get all posts
 export const getPosts = async () => {
-  const response = await axios.get(`${API_BASE_URL}/api/posts/`);
+  const response = await api.get('/api/posts/');
   return response.data;
 };
 
-// export const getPosts = async () => {
-//   throw new Error('Test error in getPosts');
-// };
-
-// Like post
 export const likePost = async (postId) => {
-  const response = await axios.patch(`${API_BASE_URL}/api/posts/${postId}/like/`);
+  const response = await api.patch(`/api/posts/${postId}/like/`);
   return response.data;
 };
 
-// export const likePost = async (postId) => {
-//   throw new Error('Test error in likePost');
-// };
-
-// Dislike post
 export const dislikePost = async (postId) => {
-  const response = await axios.patch(`${API_BASE_URL}/api/posts/${postId}/dislike/`);
+  const response = await api.patch(`/api/posts/${postId}/dislike/`);
   return response.data;
 };

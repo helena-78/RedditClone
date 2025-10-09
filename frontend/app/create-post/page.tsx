@@ -8,7 +8,6 @@ import ErrorPopup from '../../components/ErrorPopup';
 
 export default function CreatePostPage() {
   const [content, setContent] = useState<string>('');
-  const [username, setUsername] = useState<string>('');
   const [title, setTitle] = useState<string>('');
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
@@ -18,7 +17,6 @@ export default function CreatePostPage() {
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    // if (!username.trim() && !title.trim() && !content.trim() && !image) return;
     if (!title.trim()) {
       setError('Title is required.');
       return;
@@ -27,16 +25,11 @@ export default function CreatePostPage() {
       setError('Please add text or an image to create a post.');
       return;
     }
-    // if (!content.trim()) {
-    //   setError('Content cannot be empty.');
-    //   return;
-    // }
 
     setIsSubmitting(true);
     try {
       const formData = new FormData();
-      if (username.trim()) formData.append('username', username.trim());
-      if (title.trim()) formData.append('title', title.trim());
+      formData.append('title', title.trim());
       if (content.trim()) formData.append('content', content.trim());
       if (image) formData.append('image', image);
 
@@ -45,7 +38,6 @@ export default function CreatePostPage() {
       // Reset form
       setContent('');
       setTitle('');
-      setUsername('');
       setImage(null);
       router.push('/');
     } catch (err) {
@@ -94,42 +86,8 @@ export default function CreatePostPage() {
       >
         <div style={{ marginBottom: '20px' }}>
           <label
-            htmlFor="username"
-            style={{
-              display: 'block',
-              marginBottom: '8px',
-              fontWeight: 'bold',
-              color: '#333',
-            }}
-          >
-            Your Name:
-          </label>
-          <input
-            id="username"
-            type="text"
-            value={username}
-            onChange={(e) => setUsername(e.target.value)}
-            placeholder="Enter your name..."
-            style={{
-              width: '100%',
-              padding: '10px',
-              borderRadius: '4px',
-              border: '1px solid #ccc',
-              fontSize: '16px',
-            }}
-            disabled={isSubmitting}
-          />
-        </div>
-
-        <div style={{ marginBottom: '20px' }}>
-          <label
             htmlFor="title"
-            style={{
-              display: 'block',
-              marginBottom: '8px',
-              fontWeight: 'bold',
-              color: '#333',
-            }}
+            style={{ display: 'block', marginBottom: '8px', fontWeight: 'bold', color: '#333' }}
           >
             Title:
           </label>
@@ -147,19 +105,13 @@ export default function CreatePostPage() {
               fontSize: '16px',
             }}
             disabled={isSubmitting}
-            //required
           />
         </div>
 
         <div style={{ marginBottom: '20px' }}>
           <label
             htmlFor="content"
-            style={{
-              display: 'block',
-              marginBottom: '8px',
-              fontWeight: 'bold',
-              color: '#333',
-            }}
+            style={{ display: 'block', marginBottom: '8px', fontWeight: 'bold', color: '#333' }}
           >
             Your Post:
           </label>
@@ -178,9 +130,9 @@ export default function CreatePostPage() {
               resize: 'vertical',
             }}
             disabled={isSubmitting}
-            //required
           />
         </div>
+
         <div style={{ marginBottom: '20px' }}>
           <label htmlFor="image">Image (optional):</label>
           <input
@@ -190,7 +142,6 @@ export default function CreatePostPage() {
             onChange={(e) => {
               const file = e.target.files?.[0];
               if (file && file.size > 2 * 1024 * 1024) {
-                // 2 MB
                 setError('Image is too large. Maximum size is 2MB.');
                 e.target.value = '';
               } else {
@@ -213,7 +164,6 @@ export default function CreatePostPage() {
             fontSize: '16px',
             fontWeight: 'bold',
             cursor: isSubmitting ? 'not-allowed' : 'pointer',
-            // opacity: !content.trim() || !title.trim() ? 0.6 : 1,
           }}
         >
           {isSubmitting ? 'Creating Post...' : 'Create Post'}
