@@ -10,6 +10,7 @@ stages:
   - format
   - test
   - sast
+  - deploy
 
 pylint:
   stage: lint
@@ -85,3 +86,38 @@ sast:
 
 include:
   - template: Security/SAST.gitlab-ci.yml
+
+deploy_to_vm:
+  stage: deploy
+  image: ubuntu:22.04
+  before_script:
+    - apt-get update -qq && apt-get install -y -qq openssh-client
+    - mkdir -p ~/.ssh
+    - chmod 700 ~/.ssh
+    # Decode the base64 key
+    - echo "$SSH_PRIVATE_KEY_BASE64" | base64 -d > ~/.ssh/id_ed25519
+    - chmod 600 ~/.ssh/id_ed25519
+    - ssh-keyscan -H $SSH_HOST >> ~/.ssh/known_hosts
+  script:
+    - |
+      ssh -i ~/.ssh/id_ed25519 $SSH_USER@$SSH_HOST << 'EOF'
+        cd /path/to/your/app
+        git pull origin main
+        
+        # Django backend
+        source venv/bin/activate
+        pip install -r requirements.txt
+        cd backend
+        python manage.py migrate
+        python manage.py collectstatic --noinput
+        cd ..
+        sudo systemctl restart gunicorn
+        
+        # Next.js frontend
+        cd frontend
+        npm install
+        npm run build
+        pm2 restart nextjs-app
+      EOF
+  only:
+    - main
