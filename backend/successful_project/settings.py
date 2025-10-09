@@ -70,7 +70,7 @@ SIMPLE_JWT = {
 }
 
 CORS_ALLOWED_ORIGINS = [
-    "http://193.40.154.146:3000",
+    "http://localhost:3000",
 ]
 
 ROOT_URLCONF = "successful_project.urls"
@@ -101,8 +101,8 @@ DATABASES = {
         'ENGINE': 'django.db.backends.postgresql',
         'NAME': 'redit-db',
         'USER': 'postgres',
-        'PASSWORD': 'postgres',
-        'HOST': '193.40.154.146',
+        'PASSWORD': 'rirmakkirill890',
+        'HOST': 'localhost',
         'PORT': '5432',
     }
 }

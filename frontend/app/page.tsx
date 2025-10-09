@@ -1,13 +1,14 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { getPosts, likePost, dislikePost } from '../services/api.js';
 import ErrorPopup from '../components/ErrorPopup';
 
 interface Post {
   id: number;
-  username: string;
+  author: string;
   title: string;
   content: string;
   likes: number;
@@ -18,6 +19,7 @@ interface Post {
 export default function Page() {
   const [posts, setPosts] = useState<Post[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const router = useRouter();
 
   const fetchPosts = async () => {
     try {
@@ -57,6 +59,7 @@ export default function Page() {
     <div style={{ padding: '20px' }}>
       {error && <ErrorPopup message={error} onClose={() => setError(null)} />}
 
+      {/* Верхняя панель с заголовком и кнопками */}
       <div
         style={{
           display: 'flex',
@@ -66,30 +69,55 @@ export default function Page() {
         }}
       >
         <h1>Posts</h1>
-        <Link
-          href="/create-post"
-          style={{
-            padding: '10px 20px',
-            backgroundColor: '#007bff',
-            color: 'white',
-            textDecoration: 'none',
-            borderRadius: '5px',
-            fontWeight: 'bold',
-          }}
-        >
-          Create New Post
-        </Link>
-      </div>
-
-      <div>
-        {posts.length === 0 ? (
-          <div
+        <div style={{ display: 'flex', gap: '10px' }}>
+          <button
+            onClick={() => router.push('/login')}
             style={{
-              textAlign: 'center',
-              color: '#666',
-              padding: '40px 0',
+              padding: '8px 15px',
+              backgroundColor: '#007bff',
+              color: 'white',
+              border: 'none',
+              borderRadius: '5px',
+              cursor: 'pointer',
+              fontWeight: 'bold',
             }}
           >
+            Login
+          </button>
+          <button
+            onClick={() => router.push('/register')}
+            style={{
+              padding: '8px 15px',
+              backgroundColor: '#28a745',
+              color: 'white',
+              border: 'none',
+              borderRadius: '5px',
+              cursor: 'pointer',
+              fontWeight: 'bold',
+            }}
+          >
+            Register
+          </button>
+          <Link
+            href="/create-post"
+            style={{
+              padding: '10px 20px',
+              backgroundColor: '#6c757d',
+              color: 'white',
+              textDecoration: 'none',
+              borderRadius: '5px',
+              fontWeight: 'bold',
+            }}
+          >
+            Create New Post
+          </Link>
+        </div>
+      </div>
+
+      {/* Список постов */}
+      <div>
+        {posts.length === 0 ? (
+          <div style={{ textAlign: 'center', color: '#666', padding: '40px 0' }}>
             <p>No posts yet. Be the first to create one!</p>
           </div>
         ) : (
@@ -106,7 +134,7 @@ export default function Page() {
                 width: '50%',
               }}
             >
-              <div style={{ fontWeight: 'bold', marginBottom: '5px' }}>{post.username}</div>
+              <div style={{ fontWeight: 'bold', marginBottom: '5px' }}>{post.author}</div>
               {post.title && (
                 <div style={{ fontWeight: 'bold', marginBottom: '5px' }}>{post.title}</div>
               )}
@@ -114,7 +142,7 @@ export default function Page() {
               {post.image && (
                 <div style={{ marginBottom: '10px' }}>
                   <img
-                    src={`${post.image}`}
+                    src={post.image}
                     alt="Post image"
                     style={{
                       maxWidth: '100%',

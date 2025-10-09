@@ -27,7 +27,7 @@ class PostSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError("Post must have either text or image.")
         return data
 
-    def create(self, validated_data):
-        if not validated_data.get("username") or not validated_data["username"].strip():
-            validated_data["username"] = "Anonymous"
-        return super().create(validated_data)
+    # def create(self, validated_data):
+    #     if not validated_data.get("username") or not validated_data["username"].strip():
+    #         validated_data["username"] = "Anonymous"
+    #     return super().create(validated_data)
