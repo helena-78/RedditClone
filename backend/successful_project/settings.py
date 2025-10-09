@@ -25,7 +25,7 @@ SECRET_KEY = "django-insecure-_bccydxi5_u=vz60nj2=t*-8gw$gw7l19bnisg%b4uh&ya34q3
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = ['193.40.154.146', 'localhost', '127.0.0.1']
+ALLOWED_HOSTS = ['193.40.154.146', 'localhost', '127.0.0.1', 'django-startup-okk.cloud.ut.ee']
 
 
 # Application definition
@@ -56,7 +56,7 @@ MIDDLEWARE = [
 
 
 CORS_ALLOWED_ORIGINS = [
-    "http://localhost:3000",
+    "http://193.40.154.146:3000",
 ]
 
 ROOT_URLCONF = "successful_project.urls"
