@@ -27,7 +27,7 @@ SECRET_KEY = "django-insecure-_bccydxi5_u=vz60nj2=t*-8gw$gw7l19bnisg%b4uh&ya34q3
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ['193.40.154.146', 'localhost', '127.0.0.1', 'django-startup-okk.cloud.ut.ee']
 
 
 # Application definition
@@ -70,7 +70,7 @@ SIMPLE_JWT = {
 }
 
 CORS_ALLOWED_ORIGINS = [
-    "http://localhost:3000",
+    "http://193.40.154.146:3000",
 ]
 
 ROOT_URLCONF = "successful_project.urls"
@@ -98,8 +98,12 @@ WSGI_APPLICATION = "successful_project.wsgi.application"
 
 DATABASES = {
     "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "db.sqlite3",
+        'ENGINE': 'django.db.backends.postgresql',
+        'NAME': 'redit-db',
+        'USER': 'postgres',
+        'PASSWORD': 'postgres',
+        'HOST': '193.40.154.146',
+        'PORT': '5432',
     }
 }
 

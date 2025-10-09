@@ -12,7 +12,7 @@ export default function CreatePostPage() {
   const [title, setTitle] = useState<string>('');
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
-  const [image, setImage] = useState(null);
+  const [image, setImage] = useState<File | null>(null);
 
   const router = useRouter();
 
