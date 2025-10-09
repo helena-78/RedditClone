@@ -87,8 +87,8 @@ DATABASES = {
         'ENGINE': 'django.db.backends.postgresql',
         'NAME': 'redit-db',
         'USER': 'postgres',
-        'PASSWORD': 'rirmakkirill890',
-        'HOST': 'localhost',
+        'PASSWORD': 'postgres',
+        'HOST': '193.40.154.146',
         'PORT': '5432',
     }
 }
