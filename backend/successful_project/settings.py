@@ -88,7 +88,7 @@ DATABASES = {
         'NAME': 'redit-db',
         'USER': 'postgres',
         'PASSWORD': 'postgres',
-        'HOST': '193.40.154.146',
+        'HOST': 'localhost',
         'PORT': '5432',
     }
 }
