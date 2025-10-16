@@ -110,7 +110,7 @@ deploy_to_vm:
   script:
     - |
       ssh -i ~/.ssh/id_ed25519 $SSH_USER@$SSH_HOST << 'EOF'
-        cd /path/to/your/app
+        cd /home/ubuntu/sp-dir/successful-project
         git pull origin main
         
         # Django backend
