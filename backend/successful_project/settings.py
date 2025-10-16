@@ -71,6 +71,8 @@ SIMPLE_JWT = {
 
 CORS_ALLOWED_ORIGINS = [
     "http://193.40.154.146:3000",
+    "http://193.40.154.146",
+    "http://localhost:3000",
 ]
 
 ROOT_URLCONF = "successful_project.urls"
