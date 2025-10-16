@@ -10,6 +10,7 @@ Django==5.2.6
 django-cors-headers==4.8.0
 django-extensions==4.1
 djangorestframework==3.16.1
+djangorestframework_simplejwt==5.5.1
 executing==2.2.1
 ipython==9.5.0
 ipython_pygments_lexers==1.1.1
@@ -24,8 +25,10 @@ pathspec==0.12.1
 pillow==11.3.0
 platformdirs==4.4.0
 prompt_toolkit==3.0.52
+psycopg2-binary==2.9.10
 pure_eval==0.2.3
 Pygments==2.19.2
+PyJWT==2.10.1
 pylint==3.3.8
 sqlparse==0.5.3
 stack-data==0.6.3
