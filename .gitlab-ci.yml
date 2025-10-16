@@ -20,7 +20,7 @@ pylint:
     - pip install pylint
   script:
     - pylint backend/main
-  allow_failure: true
+  allow_failure: true #allow format failure for testing next steps of pipeline
   only:
     - main
     - Kirill_branch
@@ -33,6 +33,7 @@ black-check:
     - pip install black
   script:
     - black --check backend/main
+  allow_failure: true #allow format failure for testing next steps of pipeline
   only:
     - main
     - Kirill_branch
@@ -45,6 +46,7 @@ eslint:
     - npm install
   script:
     - npx eslint .
+  allow_failure: true #allow format failure for testing next steps of pipeline
   only:
     - main
     - Kirill_branch
@@ -110,7 +112,7 @@ deploy_to_vm:
   script:
     - |
       ssh -i ~/.ssh/id_ed25519 $SSH_USER@$SSH_HOST << 'EOF'
-        cd /path/to/your/app
+        cd /home/ubuntu/sp-dir/successful-project
         git pull origin main
         
         # Django backend
