@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { getPosts, likePost, dislikePost } from '../services/api.js';
+import { getPosts, likePost, dislikePost, logoutUser } from '../services/api.js';
 import ErrorPopup from '../components/ErrorPopup';
 
 interface Post {
@@ -19,7 +19,14 @@ interface Post {
 export default function Page() {
   const [posts, setPosts] = useState<Post[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
   const router = useRouter();
+
+  // Проверка авторизации
+  useEffect(() => {
+    const token = localStorage.getItem('token');
+    setIsLoggedIn(!!token);
+  }, []);
 
   const fetchPosts = async () => {
     try {
@@ -55,11 +62,18 @@ export default function Page() {
     }
   };
 
+  // === 🔹 Logout ===
+  const handleLogout = () => {
+    logoutUser();
+    setIsLoggedIn(false);
+    router.push('/');
+  };
+
   return (
     <div style={{ padding: '20px' }}>
       {error && <ErrorPopup message={error} onClose={() => setError(null)} />}
 
-      {/* Верхняя панель с заголовком и кнопками */}
+      {/* Верхняя панель */}
       <div
         style={{
           display: 'flex',
@@ -70,47 +84,68 @@ export default function Page() {
       >
         <h1>Posts</h1>
         <div style={{ display: 'flex', gap: '10px' }}>
-          <button
-            onClick={() => router.push('/login')}
-            style={{
-              padding: '8px 15px',
-              backgroundColor: '#007bff',
-              color: 'white',
-              border: 'none',
-              borderRadius: '5px',
-              cursor: 'pointer',
-              fontWeight: 'bold',
-            }}
-          >
-            Login
-          </button>
-          <button
-            onClick={() => router.push('/register')}
-            style={{
-              padding: '8px 15px',
-              backgroundColor: '#28a745',
-              color: 'white',
-              border: 'none',
-              borderRadius: '5px',
-              cursor: 'pointer',
-              fontWeight: 'bold',
-            }}
-          >
-            Register
-          </button>
-          <Link
-            href="/create-post"
-            style={{
-              padding: '10px 20px',
-              backgroundColor: '#6c757d',
-              color: 'white',
-              textDecoration: 'none',
-              borderRadius: '5px',
-              fontWeight: 'bold',
-            }}
-          >
-            Create New Post
-          </Link>
+          {isLoggedIn ? (
+            <>
+              <Link
+                href="/create-post"
+                style={{
+                  padding: '10px 20px',
+                  backgroundColor: '#6c757d',
+                  color: 'white',
+                  textDecoration: 'none',
+                  borderRadius: '5px',
+                  fontWeight: 'bold',
+                }}
+              >
+                Create New Post
+              </Link>
+              <button
+                onClick={handleLogout}
+                style={{
+                  padding: '8px 15px',
+                  backgroundColor: '#dc3545',
+                  color: 'white',
+                  border: 'none',
+                  borderRadius: '5px',
+                  cursor: 'pointer',
+                  fontWeight: 'bold',
+                }}
+              >
+                Logout
+              </button>
+            </>
+          ) : (
+            <>
+              <button
+                onClick={() => router.push('/login')}
+                style={{
+                  padding: '8px 15px',
+                  backgroundColor: '#007bff',
+                  color: 'white',
+                  border: 'none',
+                  borderRadius: '5px',
+                  cursor: 'pointer',
+                  fontWeight: 'bold',
+                }}
+              >
+                Login
+              </button>
+              <button
+                onClick={() => router.push('/register')}
+                style={{
+                  padding: '8px 15px',
+                  backgroundColor: '#28a745',
+                  color: 'white',
+                  border: 'none',
+                  borderRadius: '5px',
+                  cursor: 'pointer',
+                  fontWeight: 'bold',
+                }}
+              >
+                Register
+              </button>
+            </>
+          )}
         </div>
       </div>
 
