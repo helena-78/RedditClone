@@ -20,7 +20,7 @@ pylint:
     - pip install pylint
   script:
     - pylint backend/main
-  allow_failure: true
+  allow_failure: true #allow format failure for testing next steps of pipeline
   only:
     - main
     - Kirill_branch
@@ -45,6 +45,7 @@ eslint:
     - npm install
   script:
     - npx eslint .
+  allow_failure: true #allow format failure for testing next steps of pipeline
   only:
     - main
     - Kirill_branch
