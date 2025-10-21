@@ -74,6 +74,7 @@ CORS_ALLOWED_ORIGINS = [
     "http://193.40.154.146",
     "https://193.40.154.146:3000",
     "http://localhost:3000",
+    "http://127.0.0.1:3000",
     "http://django-startup-okk.cloud.ut.ee",
     "https://django-startup-okk.cloud.ut.ee"
 ]

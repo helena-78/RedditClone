@@ -1,10 +1,11 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { getPosts, likePost, dislikePost, logoutUser } from '../services/api.js';
 import ErrorPopup from '../components/ErrorPopup';
+import SuccessPopup from '../components/SuccessPopup';
 
 interface Post {
   id: number;
@@ -19,14 +20,22 @@ interface Post {
 export default function Page() {
   const [posts, setPosts] = useState<Post[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [successMessage, setSuccessMessage] = useState('');
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const router = useRouter();
+  const searchParams = useSearchParams();
 
   // Проверка авторизации
   useEffect(() => {
     const token = localStorage.getItem('token');
     setIsLoggedIn(!!token);
   }, []);
+
+  useEffect(() => {
+    if (searchParams.get('passwordChanged')) {
+      setSuccessMessage('Password updated successfully!');
+    }
+  }, [searchParams]);
 
   const fetchPosts = async () => {
     try {
@@ -72,7 +81,9 @@ export default function Page() {
   return (
     <div style={{ padding: '20px' }}>
       {error && <ErrorPopup message={error} onClose={() => setError(null)} />}
-
+      {successMessage && (
+        <SuccessPopup message={successMessage} onClose={() => setSuccessMessage('')} />
+      )}
       {/* Верхняя панель */}
       <div
         style={{
@@ -98,6 +109,19 @@ export default function Page() {
                 }}
               >
                 Create New Post
+              </Link>
+              <Link
+                href="/change-password"
+                style={{
+                  padding: '10px 20px',
+                  backgroundColor: '#007bff',
+                  color: 'white',
+                  textDecoration: 'none',
+                  borderRadius: '5px',
+                  fontWeight: 'bold',
+                }}
+              >
+                Change Password
               </Link>
               <button
                 onClick={handleLogout}

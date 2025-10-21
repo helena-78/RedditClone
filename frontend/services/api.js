@@ -1,7 +1,7 @@
 // services/api.js
 import axios from 'axios';
 
-const API_BASE_URL = 'https://django-startup-okk.cloud.ut.ee';
+const API_BASE_URL = 'http://127.0.0.1:8000';
 
 const api = axios.create({
   baseURL: API_BASE_URL,
@@ -58,5 +58,23 @@ export const likePost = async (postId) => {
 
 export const dislikePost = async (postId) => {
   const response = await api.patch(`/api/posts/${postId}/dislike/`);
+  return response.data;
+};
+
+export const changePassword = async (currentPassword, newPassword) => {
+  const token = localStorage.getItem('token');
+  if (!token) throw new Error('User not authenticated');
+
+  const response = await axios.post(
+    'http://127.0.0.1:8000/api/change-password/',
+    {
+      current_password: currentPassword,
+      new_password: newPassword,
+    },
+    {
+      headers: { Authorization: `Bearer ${token}` },
+    },
+  );
+
   return response.data;
 };
