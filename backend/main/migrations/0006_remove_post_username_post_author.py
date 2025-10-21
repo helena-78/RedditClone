@@ -21,7 +21,7 @@ class Migration(migrations.Migration):
             model_name="post",
             name="author",
             field=models.ForeignKey(
-                default=1,
+                default=0,
                 on_delete=django.db.models.deletion.CASCADE,
                 related_name="posts",
                 to=settings.AUTH_USER_MODEL,
