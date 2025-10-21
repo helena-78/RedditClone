@@ -1,7 +1,7 @@
 // services/api.js
 import axios from 'axios';
 
-const API_BASE_URL = 'http://127.0.0.1:8000';
+const API_BASE_URL = 'https://django-startup-okk.cloud.ut.ee';
 
 const api = axios.create({
   baseURL: API_BASE_URL,
@@ -66,7 +66,7 @@ export const changePassword = async (currentPassword, newPassword) => {
   if (!token) throw new Error('User not authenticated');
 
   const response = await axios.post(
-    'http://127.0.0.1:8000/api/change-password/',
+    'https://django-startup-okk.cloud.ut.ee/api/change-password/',
     {
       current_password: currentPassword,
       new_password: newPassword,
