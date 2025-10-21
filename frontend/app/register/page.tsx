@@ -22,7 +22,7 @@ export default function RegisterPage() {
     setIsSubmitting(true);
     try {
       // Отправляем данные на бэкенд для создания пользователя
-      await axios.post('http://193.40.154.146/api/register/', { username, password });
+      await axios.post('https://django-startup-okk.cloud.ut.ee/api/register/', { username, password });
       router.push('/login'); // после успешной регистрации — на страницу логина
     } catch (err: any) {
       setError(err.response?.data?.username?.[0] || 'Registration failed. Try another username.');

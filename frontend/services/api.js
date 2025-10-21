@@ -1,7 +1,7 @@
 // services/api.js
 import axios from 'axios';
 
-const API_BASE_URL = 'http://193.40.154.146';
+const API_BASE_URL = 'https://django-startup-okk.cloud.ut.ee';
 
 const api = axios.create({
   baseURL: API_BASE_URL,
