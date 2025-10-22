@@ -7,6 +7,7 @@ class Post(models.Model):
     content = models.TextField(blank=True, null=True)
     likes = models.IntegerField(default=0)
     dislikes = models.IntegerField(default=0)
+    is_anonymous = models.BooleanField(default=False)
     image = models.ImageField(upload_to="post_images/", blank=True, null=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -14,4 +15,5 @@ class Post(models.Model):
         ordering = ["-created_at"]
 
     def __str__(self):
-        return f"{self.author.username}: {self.title}"
+        author_display = "Anonymous" if self.is_anonymous else self.author.username
+        return f"{author_display}: {self.title}"

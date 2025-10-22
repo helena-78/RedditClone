@@ -10,11 +10,13 @@ import SuccessPopup from '../components/SuccessPopup';
 interface Post {
   id: number;
   author: string;
+  author_display: string;
   title: string;
   content: string;
   likes: number;
   image?: string | null;
   dislikes: number;
+  is_anonymous: boolean;
 }
 
 export default function Page() {
@@ -196,7 +198,10 @@ export default function Page() {
                 width: '50%',
               }}
             >
-              <div style={{ fontWeight: 'bold', marginBottom: '5px' }}>{post.author}</div>
+              <div style={{ fontWeight: 'bold', marginBottom: '5px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  {post.author_display}
+                  {post.is_anonymous && <span style={{ fontSize: '14px' }}>🎭</span>}
+                </div>
               {post.title && (
                 <div style={{ fontWeight: 'bold', marginBottom: '5px' }}>{post.title}</div>
               )}

@@ -12,6 +12,7 @@ export default function CreatePostPage() {
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const [image, setImage] = useState<File | null>(null);
+  const [isAnonymous, setIsAnonymous] = useState<boolean>(false);
 
   const router = useRouter();
 
@@ -32,6 +33,7 @@ export default function CreatePostPage() {
       formData.append('title', title.trim());
       if (content.trim()) formData.append('content', content.trim());
       if (image) formData.append('image', image);
+      formData.append('is_anonymous', isAnonymous.toString());
 
       await createPost(formData);
 
@@ -39,6 +41,7 @@ export default function CreatePostPage() {
       setContent('');
       setTitle('');
       setImage(null);
+      setIsAnonymous(false);
       router.push('/');
     } catch (err) {
       setError('Error creating post. Please try again.');
@@ -150,6 +153,21 @@ export default function CreatePostPage() {
             }}
             disabled={isSubmitting}
           />
+        </div>
+
+        <div style={{ marginBottom: '20px' }}>
+          <label style={{ display: 'flex', alignItems: 'center', cursor: 'pointer' }}>
+            <input
+              type="checkbox"
+              checked={isAnonymous}
+              onChange={(e) => setIsAnonymous(e.target.checked)}
+              disabled={isSubmitting}
+              style={{ marginRight: '8px', cursor: 'pointer' }}
+            />
+            <span style={{ fontWeight: 'bold', color: '#333' }}>
+              Post anonymously
+            </span>
+          </label>
         </div>
 
         <button
