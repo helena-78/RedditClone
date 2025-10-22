@@ -1,3 +1,4 @@
+![coverage](https://gitlab.cs.ut.ee/devops/teams/django-startup/successful-project/badges/main/coverage.svg?min_good=90&min_acceptable=50)]
 # Project Description
 
 A full-stack social media platform built with Next.js and Django REST Framework, allowing users to create posts with text and images, and interact through likes and dislikes.
