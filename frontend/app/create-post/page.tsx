@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { createPost } from '../../services/api.js';
 import ErrorPopup from '../../components/ErrorPopup';
-import { sanitizeInput } from '../../utils/sanitize';
+import { sanitizeInput, validatePostTitle, validatePostContent } from '../../utils/sanitize';
 
 export default function CreatePostPage() {
   const [content, setContent] = useState<string>('');
