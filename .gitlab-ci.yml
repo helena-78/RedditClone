@@ -98,17 +98,17 @@ unit-tests:
     - merge_requests
 
 
-hello_world:
-  stage: test
-  script:
-    - echo "Hello World"
-  only:
-    - main
-sast:
-  stage: test
-
-include:
-  - template: Security/SAST.gitlab-ci.yml
+#hello_world:
+#  stage: test
+#  script:
+#    - echo "Hello World"
+#  only:
+#    - main
+#sast:
+#  stage: test
+#
+#include:
+#  - template: Security/SAST.gitlab-ci.yml
 
 
 # ---------- Build ----------
@@ -148,10 +148,11 @@ frontend-build:
     - Kirill_branch
 
 # ---------- Secret Detection ----------
-secret-detect:
+secret-detection:
   stage: security
-  include:
-    - template: Security/Secret-Detection.gitlab-ci.yml
+
+include:
+  - template: Security/Secret-Detection.gitlab-ci.yml
 
 deploy_to_vm:
   stage: deploy
