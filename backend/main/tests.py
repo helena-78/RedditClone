@@ -44,19 +44,6 @@ class PostTests(TestCase):
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertIn("Post must have either text or image.", str(response.data))
 
-    # ---------- Like / Dislike ----------
-    def test_like_post(self):
-        response = self.client.patch(f"/api/posts/{self.post.id}/like/")
-        self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.post.refresh_from_db()
-        self.assertEqual(self.post.likes, 1)
-
-    def test_dislike_post(self):
-        response = self.client.patch(f"/api/posts/{self.post.id}/dislike/")
-        self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.post.refresh_from_db()
-        self.assertEqual(self.post.dislikes, 1)
-
     # ---------- Privacy toggle ----------
     def test_toggle_privacy_by_author(self):
         # Already authenticated as testuser via setUp

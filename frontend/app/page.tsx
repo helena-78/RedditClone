@@ -78,8 +78,12 @@ export default function Page() {
             : post,
         ),
       );
-    } catch (err) {
-      setError('Error voting on post. Try again later.');
+    } catch (err: any) {
+      if (err.response && err.response.status === 401) {
+        setError('You must be logged in to vote. Please register or login.');
+      } else {
+        setError('Error voting on post. Try again later.');
+      }
       console.error(err);
     }
   };

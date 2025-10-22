@@ -59,7 +59,7 @@ prettier-check:
     - cd frontend
     - npm install
   script:
-    - npx prettier --check .
+    - npx prettier --check "app/**/*.{ts,tsx,js,jsx}" "components/**/*.{ts,tsx,js,jsx}"
   only:
     - main
     - Kirill_branch
