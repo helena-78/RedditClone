@@ -6,9 +6,10 @@
 # Note that environment variables can be set in several places
 # See https://docs.gitlab.com/ee/ci/variables/#cicd-variable-precedence
 stages:
-  - test
   - lint
   - format
+  - test
+  - build
   - deploy
 
 pylint:
@@ -107,6 +108,35 @@ sast:
 
 include:
   - template: Security/SAST.gitlab-ci.yml
+
+
+# ---------- Build ----------
+backend-build:
+  stage: build
+  image: python:3.12
+  before_script:
+    - pip install -r requirements.txt
+    - cd backend
+  script:
+    - python manage.py migrate
+  only:
+    - main
+    - Kirill_branch
+
+frontend-build:
+  stage: build
+  image: node:22
+  before_script:
+    - cd frontend
+    - npm install
+  script:
+    - npm run build
+  artifacts:
+    paths:
+      - frontend/.next/
+  only:
+    - main
+    - Kirill_branch
 
 deploy_to_vm:
   stage: deploy
