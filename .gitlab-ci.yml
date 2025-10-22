@@ -148,9 +148,6 @@ frontend-build:
     - Kirill_branch
 
 # ---------- Secret Detection ----------
-secret-detection:
-  stage: security
-
 include:
   - template: Security/Secret-Detection.gitlab-ci.yml
 
