@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { createPost } from '../../services/api.js';
 import ErrorPopup from '../../components/ErrorPopup';
+import { sanitizeInput } from '../../utils/sanitize';
 
 export default function CreatePostPage() {
   const [content, setContent] = useState<string>('');
@@ -18,20 +19,36 @@ export default function CreatePostPage() {
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!title.trim()) {
+
+    const trimmedTitle = title.trim();
+    const trimmedContent = content.trim();
+
+    if (!trimmedTitle) {
       setError('Title is required.');
       return;
     }
-    if (!content.trim() && !image) {
+
+    if (!validatePostTitle(trimmedTitle)) {
+      setError('Title must be between 3 and 200 characters.');
+      return;
+    }
+
+    if (!trimmedContent && !image) {
       setError('Please add text or an image to create a post.');
+      return;
+    }
+
+    if (trimmedContent && !validatePostContent(trimmedContent)) {
+      setError('Content is too long. Maximum 5000 characters.');
       return;
     }
 
     setIsSubmitting(true);
     try {
       const formData = new FormData();
-      formData.append('title', title.trim());
-      if (content.trim()) formData.append('content', content.trim());
+      // Sanitize text inputs before sending
+      formData.append('title', sanitizeInput(trimmedTitle));
+      if (trimmedContent) formData.append('content', sanitizeInput(trimmedContent));
       if (image) formData.append('image', image);
       formData.append('is_anonymous', isAnonymous.toString());
 
@@ -43,8 +60,10 @@ export default function CreatePostPage() {
       setImage(null);
       setIsAnonymous(false);
       router.push('/');
-    } catch (err) {
-      setError('Error creating post. Please try again.');
+    } catch (err: any) {
+      // Sanitize error messages
+      const errorMsg = err.response?.data?.message || 'Error creating post. Please try again.';
+      setError(sanitizeInput(errorMsg));
       console.error(err);
     } finally {
       setIsSubmitting(false);
@@ -100,6 +119,10 @@ export default function CreatePostPage() {
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="Enter post title..."
+            minLength={3}
+            maxLength={200}
+            required
+            title="Title must be between 3 and 200 characters"
             style={{
               width: '100%',
               padding: '10px',
@@ -124,6 +147,8 @@ export default function CreatePostPage() {
             onChange={(e) => setContent(e.target.value)}
             rows={6}
             placeholder="Write your thoughts..."
+            maxLength={5000}
+            title="Maximum 5000 characters"
             style={{
               width: '100%',
               padding: '10px',
@@ -144,11 +169,25 @@ export default function CreatePostPage() {
             accept="image/*"
             onChange={(e) => {
               const file = e.target.files?.[0];
-              if (file && file.size > 2 * 1024 * 1024) {
-                setError('Image is too large. Maximum size is 2MB.');
-                e.target.value = '';
+              if (file) {
+                // Check file size
+                if (file.size > 2 * 1024 * 1024) {
+                  setError('Image is too large. Maximum size is 2MB.');
+                  e.target.value = '';
+                  setImage(null);
+                  return;
+                }
+                // Check file type
+                const allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+                if (!allowedTypes.includes(file.type)) {
+                  setError('Invalid file type. Only JPEG, PNG, GIF, and WebP are allowed.');
+                  e.target.value = '';
+                  setImage(null);
+                  return;
+                }
+                setImage(file);
               } else {
-                setImage(file || null);
+                setImage(null);
               }
             }}
             disabled={isSubmitting}
@@ -164,9 +203,7 @@ export default function CreatePostPage() {
               disabled={isSubmitting}
               style={{ marginRight: '8px', cursor: 'pointer' }}
             />
-            <span style={{ fontWeight: 'bold', color: '#333' }}>
-              Post anonymously
-            </span>
+            <span style={{ fontWeight: 'bold', color: '#333' }}>Post anonymously</span>
           </label>
         </div>
 

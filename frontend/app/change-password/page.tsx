@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { changePassword } from '@/services/api.js';
+import { sanitizeInput, validatePasswordStrength } from '@/utils/sanitize';
 
 const ChangePasswordPage = () => {
   const [currentPassword, setCurrentPassword] = useState('');
@@ -17,27 +18,61 @@ const ChangePasswordPage = () => {
     setMessage('');
     setError('');
 
-    if (newPassword !== confirmPassword) {
+    // Trim inputs
+    const trimmedCurrent = currentPassword.trim();
+    const trimmedNew = newPassword.trim();
+    const trimmedConfirm = confirmPassword.trim();
+
+    // Validate current password
+    if (!trimmedCurrent) {
+      setError('Current password is required.');
+      return;
+    }
+
+    // Validate new password
+    const passwordValidation = validatePasswordStrength(trimmedNew);
+    if (!passwordValidation.isValid) {
+      setError(passwordValidation.message || 'Invalid password.');
+      return;
+    }
+
+    // Check if passwords match
+    if (trimmedNew !== trimmedConfirm) {
       setError('New passwords do not match.');
       return;
     }
 
+    // Check if new password is different from current
+    if (trimmedCurrent === trimmedNew) {
+      setError('New password must be different from current password.');
+      return;
+    }
+
     try {
-      const res = await changePassword(currentPassword, newPassword);
-      setMessage(res.detail);
+      const res = await changePassword(trimmedCurrent, trimmedNew);
+      console.log('Success:', res);
+      // Sanitize success message from backend
+      setMessage(sanitizeInput(res.detail));
       setCurrentPassword('');
       setNewPassword('');
       setConfirmPassword('');
-      router.push('/?passwordChanged=1');
+
+      // Redirect after short delay to show message
+      setTimeout(() => {
+        router.push('/?passwordChanged=1');
+      }, 1500);
     } catch (err: any) {
+      console.error('Full error:', err);
+      console.error('Error response:', err.response);
       if (err.response?.data) {
-        setError(
+        // Sanitize all error messages from backend
+        const errorMsg =
           err.response.data.current_password ||
-            err.response.data.new_password ||
-            'Error changing password.',
-        );
+          err.response.data.new_password ||
+          'Error changing password.';
+        setError(sanitizeInput(errorMsg));
       } else {
-        setError(err.message || 'Network error.');
+        setError(sanitizeInput(err.message || 'Network error.'));
       }
     }
   };
@@ -58,7 +93,10 @@ const ChangePasswordPage = () => {
               value={currentPassword}
               onChange={(e) => setCurrentPassword(e.target.value)}
               className="w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400"
+              minLength={8}
+              maxLength={128}
               required
+              autoComplete="current-password"
             />
           </div>
 
@@ -69,7 +107,11 @@ const ChangePasswordPage = () => {
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
               className="w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400"
+              minLength={8}
+              maxLength={128}
               required
+              autoComplete="new-password"
+              title="Password must be at least 8 characters"
             />
           </div>
 
@@ -80,7 +122,11 @@ const ChangePasswordPage = () => {
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               className="w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400"
+              minLength={8}
+              maxLength={128}
               required
+              autoComplete="new-password"
+              title="Re-enter your new password"
             />
           </div>
 

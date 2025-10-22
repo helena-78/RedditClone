@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import axios from 'axios';
 import ErrorPopup from '../../components/ErrorPopup';
+import { sanitizeInput, validateUsername } from '../../utils/sanitize';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -14,8 +15,17 @@ export default function LoginPage() {
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!username.trim() || !password.trim()) {
+    const trimmedUsername = username.trim();
+    const trimmedPassword = password.trim();
+
+    if (!trimmedUsername || !trimmedPassword) {
       setError('Username and password are required.');
+      return;
+    }
+
+    // Validate username format
+    if (!validateUsername(trimmedUsername)) {
+      setError('Invalid username format.');
       return;
     }
 
@@ -27,20 +37,20 @@ export default function LoginPage() {
       //   password,
       // });
       const res = await axios.post('https://django-startup-okk.cloud.ut.ee/api/login/', {
-        username,
-        password,
+        username: sanitizeInput(trimmedUsername),
+        password: trimmedPassword,
       });
 
       const { access, refresh } = res.data;
 
       localStorage.setItem('token', access);
       localStorage.setItem('refresh_token', refresh);
-      localStorage.setItem('username', username);
+      localStorage.setItem('username', sanitizeInput(trimmedUsername));
 
       router.push('/'); // переходим на главную
     } catch (err: any) {
-      // отлавливаем ошибку, возвращаемую Django
-      setError(err.response?.data?.error || 'Invalid username or password.');
+      const errorMsg = err.response?.data?.error || 'Invalid username or password.';
+      setError(sanitizeInput(errorMsg));
     } finally {
       setIsSubmitting(false);
     }
@@ -68,6 +78,11 @@ export default function LoginPage() {
             type="text"
             value={username}
             onChange={(e) => setUsername(e.target.value)}
+            pattern="[a-zA-Z0-9_-]{3,20}"
+            minLength={3}
+            maxLength={20}
+            required
+            title="Username must be 3-20 characters"
             style={{
               width: '100%',
               padding: '10px',
@@ -86,6 +101,10 @@ export default function LoginPage() {
             type="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
+            minLength={8}
+            maxLength={128}
+            required
+            title="Password required"
             style={{
               width: '100%',
               padding: '10px',

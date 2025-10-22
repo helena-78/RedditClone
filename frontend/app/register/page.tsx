@@ -25,24 +25,27 @@ export default function RegisterPage() {
     }
 
     if (!validateUsername(trimmedUsername)) {
-      setError('Username must be 3-20 characters and contain only letters, numbers, underscores, or hyphens.');
+      setError(
+        'Username must be 3-20 characters and contain only letters, numbers, underscores, or hyphens.',
+      );
       return;
     }
 
     if (trimmedPassword.length < 8) {
-        setError('Password must be at least 8 characters long.');
-        return;
+      setError('Password must be at least 8 characters long.');
+      return;
     }
 
     setIsSubmitting(true);
     try {
       await axios.post('https://django-startup-okk.cloud.ut.ee/api/register/', {
-      username: sanitizeInput(trimmedUsername),
-      password: trimmedPassword,
+        username: sanitizeInput(trimmedUsername),
+        password: trimmedPassword,
       });
       router.push('/login'); // после успешной регистрации — на страницу логина
     } catch (err: any) {
-      const errorMsg = err.response?.data?.username?.[0] || 'Registration failed. Try another username.';
+      const errorMsg =
+        err.response?.data?.username?.[0] || 'Registration failed. Try another username.';
       setError(sanitizeInput(errorMsg));
     } finally {
       setIsSubmitting(false);
@@ -67,35 +70,45 @@ export default function RegisterPage() {
             Username
           </label>
           <input
-              id="username"
-              type="text"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              pattern="[a-zA-Z0-9_-]{3,20}"
-              minLength={3}
-              maxLength={20}
-              required
-              title="Username must be 3-20 characters: letters, numbers, underscores, or hyphens only"
-              style={{...}}
-              disabled={isSubmitting}
-            />
+            id="username"
+            type="text"
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+            pattern="[a-zA-Z0-9_-]{3,20}"
+            minLength={3}
+            maxLength={20}
+            required
+            title="Username must be 3-20 characters: letters, numbers, underscores, or hyphens only"
+            style={{
+              width: '100%',
+              padding: '10px',
+              borderRadius: '4px',
+              border: '1px solid #ccc',
+            }}
+            disabled={isSubmitting}
+          />
         </div>
         <div style={{ marginBottom: '20px' }}>
           <label htmlFor="password" style={{ display: 'block', marginBottom: '5px' }}>
             Password
           </label>
           <input
-              id="password"
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              minLength={8}
-              maxLength={128}
-              required
-              title="Password must be at least 8 characters"
-              style={{...}}
-              disabled={isSubmitting}
-            />
+            id="password"
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            minLength={8}
+            maxLength={128}
+            required
+            title="Password must be at least 8 characters"
+            style={{
+              width: '100%',
+              padding: '10px',
+              borderRadius: '4px',
+              border: '1px solid #ccc',
+            }}
+            disabled={isSubmitting}
+          />
         </div>
         <button
           type="submit"
