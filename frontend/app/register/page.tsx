@@ -22,7 +22,7 @@ export default function RegisterPage() {
     setIsSubmitting(true);
     try {
       // Отправляем данные на бэкенд для создания пользователя
-      await axios.post('https://django-startup-okk.cloud.ut.ee/api/register/', {
+      await axios.post('http://127.0.0.1:8000/api/register/', {
         username,
         password,
       });
