@@ -23,7 +23,7 @@ export default function Page() {
   const [successMessage, setSuccessMessage] = useState('');
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const router = useRouter();
-  const searchParams = useSearchParams();
+  //const searchParams = useSearchParams();
 
   // Проверка авторизации
   useEffect(() => {
@@ -32,10 +32,13 @@ export default function Page() {
   }, []);
 
   useEffect(() => {
-    if (searchParams.get('passwordChanged')) {
-      setSuccessMessage('Password updated successfully!');
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('passwordChanged')) {
+        setSuccessMessage('Password updated successfully!');
+      }
     }
-  }, [searchParams]);
+  }, []);
 
   const fetchPosts = async () => {
     try {
