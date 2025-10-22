@@ -44,9 +44,9 @@ class PostViewSet(viewsets.ModelViewSet):
         post = self.get_object()
         user = request.user
         value = request.data.get('value')
-        print("Vote data:", request.data)
-        print("User:", user)
-        print("Post:", post.id)
+        # print("Vote data:", request.data)
+        # print("User:", user)
+        # print("Post:", post.id)
 
         if value not in ['1', '-1', 1, -1]:
             return Response({'detail': 'Invalid vote value. Use 1 for like or -1 for dislike.'},
