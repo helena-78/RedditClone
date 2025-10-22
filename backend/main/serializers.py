@@ -1,5 +1,7 @@
 from rest_framework import serializers
 from .models import Post
+import html
+from django.contrib.auth.models import User
 
 
 class PostSerializer(serializers.ModelSerializer):
@@ -29,6 +31,12 @@ class PostSerializer(serializers.ModelSerializer):
             return "Anonymous"
         return obj.author.username
 
+    def validate_title(self, value):
+        return html.escape(value)
+
+    def validate_content(self, value):
+        return html.escape(value)
+
     def validate_image(self, value):
         max_size = 2 * 1024 * 1024  # 2 MB
         if value and value.size > max_size:
@@ -46,6 +54,20 @@ class PostSerializer(serializers.ModelSerializer):
     #     if not validated_data.get("username") or not validated_data["username"].strip():
     #         validated_data["username"] = "Anonymous"
     #     return super().create(validated_data)
+
+
+class RegisterSerializer(serializers.ModelSerializer):
+    password = serializers.CharField(write_only=True, min_length=8)
+
+    class Meta:
+        model = User
+        fields = ["username", "password"]
+
+    def create(self, validated_data):
+        user = User(username=html.escape(validated_data["username"]))
+        user.set_password(validated_data["password"])
+        user.save()
+        return user
 
 
 class ChangePasswordSerializer(serializers.Serializer):

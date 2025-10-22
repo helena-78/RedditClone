@@ -2,7 +2,7 @@ from rest_framework import viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
 from .models import Post, Vote
-from .serializers import PostSerializer, ChangePasswordSerializer
+from .serializers import PostSerializer, ChangePasswordSerializer, RegisterSerializer
 from rest_framework.views import APIView
 from rest_framework.parsers import MultiPartParser, FormParser, JSONParser
 from rest_framework import status
@@ -15,6 +15,7 @@ from rest_framework import serializers
 from rest_framework import generics
 from rest_framework.permissions import IsAuthenticated
 from django.db import models
+from html import escape
 
 
 class PostViewSet(viewsets.ModelViewSet):
@@ -86,20 +87,6 @@ class PostViewSet(viewsets.ModelViewSet):
         post.status = "private" if post.status == "public" else "public"
         post.save()
         return Response({"status": post.status})
-
-
-class RegisterSerializer(serializers.ModelSerializer):
-    password = serializers.CharField(write_only=True, min_length=8)
-
-    class Meta:
-        model = User
-        fields = ["username", "password"]
-
-    def create(self, validated_data):
-        user = User(username=validated_data["username"])
-        user.set_password(validated_data["password"])
-        user.save()
-        return user
 
 
 class RegisterView(generics.CreateAPIView):
