@@ -9,7 +9,6 @@ stages:
   - test
   - lint
   - format
-  - sast
   - deploy
 
 pylint:
