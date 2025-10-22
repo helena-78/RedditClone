@@ -87,9 +87,9 @@ unit-tests:
     reports:
       coverage_report:
         coverage_format: cobertura
-        path: coverage.xml
+        path: backend/coverage.xml
     paths:
-      - coverage.xml
+      - backend/coverage.xml
   allow_failure: true
   only:
     - main
