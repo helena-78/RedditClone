@@ -114,6 +114,14 @@ include:
 backend-build:
   stage: build
   image: python:3.12
+  services:
+    - name: postgres:15
+      alias: postgres
+  variables:
+    POSTGRES_DB: test_db
+    POSTGRES_USER: postgres
+    POSTGRES_PASSWORD: postgres
+    POSTGRES_HOST: postgres
   before_script:
     - pip install -r requirements.txt
     - cd backend
