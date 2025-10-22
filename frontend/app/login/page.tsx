@@ -22,6 +22,10 @@ export default function LoginPage() {
     setIsSubmitting(true);
     try {
       // Обратите внимание: путь должен точно соответствовать backend
+      // const res = await axios.post('https://django-startup-okk.cloud.ut.ee/api/login/', {
+      //   username,
+      //   password,
+      // });
       const res = await axios.post('https://django-startup-okk.cloud.ut.ee/api/login/', {
         username,
         password,

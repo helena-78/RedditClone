@@ -8,7 +8,7 @@ class PostSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Post
-        fields = ["id", "author", "title", "content", "image", "likes", "dislikes"]
+        fields = ["id", "author", "title", "content", "image", "likes", "dislikes", "status"]
 
     def validate_username(self, value):
         # Replace empty username with 'Anonymous'

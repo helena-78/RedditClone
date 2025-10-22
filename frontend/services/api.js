@@ -78,3 +78,13 @@ export const changePassword = async (currentPassword, newPassword) => {
 
   return response.data;
 };
+
+export const togglePrivacy = async (postId) => {
+  const token = localStorage.getItem('token');
+  const res = await axios.post(
+    `https://django-startup-okk.cloud.ut.ee/api/posts/${postId}/toggle_privacy/`,
+    {},
+    { headers: { Authorization: `Bearer ${token}` } },
+  );
+  return res.data;
+};
