@@ -2,6 +2,7 @@ from rest_framework import serializers
 from .models import Post
 import html
 from django.contrib.auth.models import User
+import bleach
 
 
 class PostSerializer(serializers.ModelSerializer):
@@ -32,10 +33,14 @@ class PostSerializer(serializers.ModelSerializer):
         return obj.author.username
 
     def validate_title(self, value):
-        return html.escape(value)
+        return bleach.clean(value, strip=True)
 
     def validate_content(self, value):
-        return html.escape(value)
+        allowed_tags = ["b", "i", "u", "em", "strong", "p", "br", "ul", "ol", "li", "a"]
+        allowed_attrs = {"a": ["href", "title"], "img": ["src", "alt", "title"]}
+        return bleach.clean(
+            value, tags=allowed_tags, attributes=allowed_attrs, strip=True
+        )
 
     def validate_image(self, value):
         max_size = 2 * 1024 * 1024  # 2 MB

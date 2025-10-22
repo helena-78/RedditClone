@@ -1,5 +1,5 @@
 from django.test import TestCase
-from rest_framework.test import APIClient
+from rest_framework.test import APIClient, APITestCase
 from rest_framework import status
 from django.contrib.auth.models import User
 from .models import Post
@@ -135,3 +135,29 @@ class AuthTests(TestCase):
         data = {"current_password": "wrong", "new_password": "newstrongpass"}
         response = self.client.post("/api/change-password/", data)
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+
+class XSSProtectionTests(TestCase):
+    def setUp(self):
+        self.client = APIClient()
+        self.user = User.objects.create_user(
+            username="testuser", password="testpass123"
+        )
+        response = self.client.post(
+            "/api/login/", {"username": "testuser", "password": "testpass123"}
+        )
+        token = response.data["access"]
+        self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {token}")
+
+    def test_post_content_sanitization(self):
+        payload = {
+            "title": "Test <script>alert(1)</script>",
+            "content": "Test <img src=x onerror=alert(1)>",
+            "status": "public",
+        }
+        response = self.client.post("/api/posts/", payload, format="json")
+        self.assertEqual(response.status_code, 201)
+
+        post_data = response.json()
+        self.assertNotIn("<script>", post_data["title"])
+        self.assertNotIn("onerror", post_data["content"])
