@@ -16,6 +16,7 @@ from rest_framework import generics
 from rest_framework.permissions import IsAuthenticated
 from django.db import models
 
+
 class PostViewSet(viewsets.ModelViewSet):
     # queryset = Post.objects.all()
     serializer_class = PostSerializer
@@ -25,9 +26,11 @@ class PostViewSet(viewsets.ModelViewSet):
     def get_queryset(self):
         user = self.request.user
         if user.is_authenticated:
-            return Post.objects.filter(models.Q(status='public') | models.Q(author=user))
+            return Post.objects.filter(
+                models.Q(status="public") | models.Q(author=user)
+            )
         else:
-            return Post.objects.filter(status='public')
+            return Post.objects.filter(status="public")
 
     def perform_create(self, serializer):
         serializer.save(author=self.request.user)
@@ -39,46 +42,50 @@ class PostViewSet(viewsets.ModelViewSet):
     #         return Response(serializer.data, status=status.HTTP_201_CREATED)
     #     return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
-    @action(detail=True, methods=['post'], permission_classes=[IsAuthenticated])
+    @action(detail=True, methods=["post"], permission_classes=[IsAuthenticated])
     def vote(self, request, pk=None):
         post = self.get_object()
         user = request.user
-        value = request.data.get('value')
+        value = request.data.get("value")
         # print("Vote data:", request.data)
         # print("User:", user)
         # print("Post:", post.id)
 
-        if value not in ['1', '-1', 1, -1]:
-            return Response({'detail': 'Invalid vote value. Use 1 for like or -1 for dislike.'},
-                            status=status.HTTP_400_BAD_REQUEST)
+        if value not in ["1", "-1", 1, -1]:
+            return Response(
+                {"detail": "Invalid vote value. Use 1 for like or -1 for dislike."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
 
         value = int(value)
-        vote, created = Vote.objects.get_or_create(user=user, post=post, defaults={'value': value})
+        vote, created = Vote.objects.get_or_create(
+            user=user, post=post, defaults={"value": value}
+        )
 
         if not created and vote.value == value:
             vote.delete()
-            message = 'Vote removed.'
+            message = "Vote removed."
         else:
             vote.value = value
             vote.save()
-            message = 'Vote updated.' if not created else 'Vote added.'
+            message = "Vote updated." if not created else "Vote added."
 
-        return Response({
-            'message': message,
-            'likes': post.likes,
-            'dislikes': post.dislikes
-        })
+        return Response(
+            {"message": message, "likes": post.likes, "dislikes": post.dislikes}
+        )
 
-    @action(detail=True, methods=['post'], permission_classes=[IsAuthenticated])
+    @action(detail=True, methods=["post"], permission_classes=[IsAuthenticated])
     def toggle_privacy(self, request, pk=None):
         post = self.get_object()
         if post.author != request.user:
-            return Response({"detail": "You can only change privacy of your own posts."},
-                            status=status.HTTP_403_FORBIDDEN)
+            return Response(
+                {"detail": "You can only change privacy of your own posts."},
+                status=status.HTTP_403_FORBIDDEN,
+            )
 
-        post.status = 'private' if post.status == 'public' else 'public'
+        post.status = "private" if post.status == "public" else "public"
         post.save()
-        return Response({'status': post.status})
+        return Response({"status": post.status})
 
 
 class RegisterSerializer(serializers.ModelSerializer):
@@ -125,11 +132,16 @@ class LoginView(APIView):
             }
         )
 
+
 class ChangePasswordView(APIView):
     permission_classes = [IsAuthenticated]
 
     def post(self, request):
-        serializer = ChangePasswordSerializer(data=request.data, context={'request': request})
+        serializer = ChangePasswordSerializer(
+            data=request.data, context={"request": request}
+        )
         serializer.is_valid(raise_exception=True)
         serializer.save()
-        return Response({"detail": "Password updated successfully."}, status=status.HTTP_200_OK)
+        return Response(
+            {"detail": "Password updated successfully."}, status=status.HTTP_200_OK
+        )

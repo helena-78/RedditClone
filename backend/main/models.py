@@ -4,11 +4,13 @@ from django.contrib.auth.models import User
 
 class Post(models.Model):
     STATUS_CHOICES = [
-        ('public', 'Public'),
-        ('private', 'Private'),
+        ("public", "Public"),
+        ("private", "Private"),
     ]
 
-    author = models.ForeignKey(User, on_delete=models.CASCADE, related_name="posts", null=True, blank=True)
+    author = models.ForeignKey(
+        User, on_delete=models.CASCADE, related_name="posts", null=True, blank=True
+    )
     title = models.CharField(max_length=100)
     content = models.TextField(blank=True, null=True)
     # likes = models.IntegerField(default=0)
@@ -19,9 +21,8 @@ class Post(models.Model):
     status = models.CharField(
         max_length=10,
         choices=STATUS_CHOICES,
-        default='public',
+        default="public",
     )
-
 
     class Meta:
         ordering = ["-created_at"]
@@ -41,16 +42,16 @@ class Post(models.Model):
 
 class Vote(models.Model):
     VOTE_CHOICES = (
-        (1, 'Like'),
-        (-1, 'Dislike'),
+        (1, "Like"),
+        (-1, "Dislike"),
     )
 
     user = models.ForeignKey(User, on_delete=models.CASCADE)
-    post = models.ForeignKey(Post, on_delete=models.CASCADE, related_name='votes')
+    post = models.ForeignKey(Post, on_delete=models.CASCADE, related_name="votes")
     value = models.SmallIntegerField(choices=VOTE_CHOICES)
 
     class Meta:
-        unique_together = ('user', 'post')
+        unique_together = ("user", "post")
 
     def __str__(self):
         return f"{self.user.username} voted {self.value} on {self.post.title}"

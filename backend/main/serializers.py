@@ -4,12 +4,23 @@ from .models import Post
 
 class PostSerializer(serializers.ModelSerializer):
     author_display = serializers.SerializerMethodField()
-    author = serializers.ReadOnlyField(source='author.username')
+    author = serializers.ReadOnlyField(source="author.username")
 
     class Meta:
         model = Post
-        fields = ["id", "author", "author_display", "title", "content", "image",
-                  "likes", "dislikes", "is_anonymous", "created_at", "status"]
+        fields = [
+            "id",
+            "author",
+            "author_display",
+            "title",
+            "content",
+            "image",
+            "likes",
+            "dislikes",
+            "is_anonymous",
+            "created_at",
+            "status",
+        ]
         read_only_fields = ["author", "author_display", "created_at"]
 
     def get_author_display(self, obj):
@@ -36,24 +47,27 @@ class PostSerializer(serializers.ModelSerializer):
     #         validated_data["username"] = "Anonymous"
     #     return super().create(validated_data)
 
+
 class ChangePasswordSerializer(serializers.Serializer):
     current_password = serializers.CharField(write_only=True)
     new_password = serializers.CharField(write_only=True, min_length=8)
 
     def validate_current_password(self, value):
-        user = self.context['request'].user
+        user = self.context["request"].user
         if not user.check_password(value):
             raise serializers.ValidationError("Current password is incorrect.")
         return value
 
     def validate_new_password(self, value):
         if len(value) < 8:
-            raise serializers.ValidationError("New password must be at least 8 characters long.")
+            raise serializers.ValidationError(
+                "New password must be at least 8 characters long."
+            )
         return value
 
     def save(self, **kwargs):
-        user = self.context['request'].user
-        new_password = self.validated_data['new_password']
+        user = self.context["request"].user
+        new_password = self.validated_data["new_password"]
         user.set_password(new_password)
         user.save()
         return user

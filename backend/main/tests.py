@@ -8,18 +8,30 @@ from .models import Post
 class PostTests(TestCase):
     def setUp(self):
         self.client = APIClient()
-        self.user = User.objects.create_user(username="testuser", password="testpass123")
-        self.other_user = User.objects.create_user(username="other", password="otherpass")
-        self.post = Post.objects.create(author=self.user, title="Test Post", content="Hello world!")
+        self.user = User.objects.create_user(
+            username="testuser", password="testpass123"
+        )
+        self.other_user = User.objects.create_user(
+            username="other", password="otherpass"
+        )
+        self.post = Post.objects.create(
+            author=self.user, title="Test Post", content="Hello world!"
+        )
 
         # Get JWT token and set credentials
-        response = self.client.post("/api/login/", {"username": "testuser", "password": "testpass123"}, format="json")
+        response = self.client.post(
+            "/api/login/",
+            {"username": "testuser", "password": "testpass123"},
+            format="json",
+        )
         self.token = response.data["access"]
         self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {self.token}")
-    
+
     def get_jwt_token(self, username, password):
         """Helper method to get JWT token"""
-        response = self.client.post("/api/login/", {"username": username, "password": password}, format="json")
+        response = self.client.post(
+            "/api/login/", {"username": username, "password": password}, format="json"
+        )
         return response.data["access"]
 
     # ---------- Post creation ----------
@@ -56,7 +68,7 @@ class PostTests(TestCase):
         # Authenticate as the other user
         other_token = self.get_jwt_token("other", "otherpass")
         self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {other_token}")
-        
+
         response = self.client.post(f"/api/posts/{self.post.id}/toggle_privacy/")
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
@@ -102,26 +114,24 @@ class AuthTests(TestCase):
     # ---------- Change password ----------
     def test_change_password(self):
         # Get JWT token for authentication
-        token_response = self.client.post("/api/login/", {
-            "username": "user1", 
-            "password": "password123"
-        })
+        token_response = self.client.post(
+            "/api/login/", {"username": "user1", "password": "password123"}
+        )
         token = token_response.data["access"]
         self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {token}")
-        
+
         data = {"current_password": "password123", "new_password": "newstrongpass"}
         response = self.client.post("/api/change-password/", data)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
 
     def test_change_password_incorrect_current(self):
         # Get JWT token for authentication
-        token_response = self.client.post("/api/login/", {
-            "username": "user1", 
-            "password": "password123"
-        })
+        token_response = self.client.post(
+            "/api/login/", {"username": "user1", "password": "password123"}
+        )
         token = token_response.data["access"]
         self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {token}")
-        
+
         data = {"current_password": "wrong", "new_password": "newstrongpass"}
         response = self.client.post("/api/change-password/", data)
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
