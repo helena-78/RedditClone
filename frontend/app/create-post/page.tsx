@@ -164,9 +164,7 @@ export default function CreatePostPage() {
               disabled={isSubmitting}
               style={{ marginRight: '8px', cursor: 'pointer' }}
             />
-            <span style={{ fontWeight: 'bold', color: '#333' }}>
-              Post anonymously
-            </span>
+            <span style={{ fontWeight: 'bold', color: '#333' }}>Post anonymously</span>
           </label>
         </div>
 
