@@ -10,6 +10,7 @@ stages:
   - format
   - test
   - build
+  - security
   - deploy
 
 pylint:
@@ -120,7 +121,7 @@ backend-build:
   variables:
     POSTGRES_DB: test_db
     POSTGRES_USER: postgres
-    POSTGRES_PASSWORD: postgres
+    POSTGRES_PASSWORD: $POSTGRES_PASSWORD_SECRET
     POSTGRES_HOST: postgres
   before_script:
     - pip install -r requirements.txt
@@ -145,6 +146,12 @@ frontend-build:
   only:
     - main
     - Kirill_branch
+
+# ---------- Secret Detection ----------
+secret-detect:
+  stage: security
+  include:
+    - template: Security/Secret-Detection.gitlab-ci.yml
 
 deploy_to_vm:
   stage: deploy
