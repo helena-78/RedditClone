@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { getPosts, likePost, dislikePost, logoutUser } from '../services/api.js';
+import { getPosts, likePost, dislikePost, logoutUser, togglePrivacy } from '../services/api.js';
 import ErrorPopup from '../components/ErrorPopup';
 import SuccessPopup from '../components/SuccessPopup';
 
@@ -17,6 +17,7 @@ interface Post {
   image?: string | null;
   dislikes: number;
   is_anonymous: boolean;
+  status: 'public' | 'private';
 }
 
 export default function Page() {
@@ -24,12 +25,16 @@ export default function Page() {
   const [error, setError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState('');
   const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [currentUser, setCurrentUser] = useState<string | null>(null);
   const router = useRouter();
+
   //const searchParams = useSearchParams();
 
   // Проверка авторизации
   useEffect(() => {
     const token = localStorage.getItem('token');
+    const username = localStorage.getItem('username');
+    setCurrentUser(username);
     setIsLoggedIn(!!token);
   }, []);
 
@@ -76,10 +81,25 @@ export default function Page() {
     }
   };
 
+  const handleTogglePrivacy = async (postId: number) => {
+    try {
+      const updatedPost = await togglePrivacy(postId);
+      setPosts((prevPosts) =>
+        prevPosts.map((post) =>
+          post.id === postId ? { ...post, status: updatedPost.status } : post,
+        ),
+      );
+    } catch (err) {
+      setError('Error changing privacy status.');
+      console.error(err);
+    }
+  };
+
   // === 🔹 Logout ===
   const handleLogout = () => {
     logoutUser();
     setIsLoggedIn(false);
+    setCurrentUser(null);
     router.push('/');
   };
 
@@ -247,6 +267,22 @@ export default function Page() {
                 >
                   👎 {post.dislikes}
                 </button>
+
+                {post.author === currentUser && (
+                  <button
+                    onClick={() => handleTogglePrivacy(post.id)}
+                    style={{
+                      padding: '5px 10px',
+                      backgroundColor: '#e0e0e0',
+                      color: '#333',
+                      border: 'none',
+                      borderRadius: '3px',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    {post.status === 'public' ? 'Make Private' : 'Make Public'}
+                  </button>
+                )}
               </div>
             </div>
           ))

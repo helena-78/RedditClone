@@ -9,7 +9,7 @@ class PostSerializer(serializers.ModelSerializer):
     class Meta:
         model = Post
         fields = ["id", "author", "author_display", "title", "content", "image",
-                  "likes", "dislikes", "is_anonymous", "created_at"]
+                  "likes", "dislikes", "is_anonymous", "created_at", "status"]
         read_only_fields = ["author", "author_display", "created_at"]
 
     def get_author_display(self, obj):
@@ -31,6 +31,10 @@ class PostSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError("Post must have either text or image.")
         return data
 
+    # def create(self, validated_data):
+    #     if not validated_data.get("username") or not validated_data["username"].strip():
+    #         validated_data["username"] = "Anonymous"
+    #     return super().create(validated_data)
 
 class ChangePasswordSerializer(serializers.Serializer):
     current_password = serializers.CharField(write_only=True)

@@ -14,12 +14,20 @@ from rest_framework import status
 from rest_framework import serializers
 from rest_framework import generics
 from rest_framework.permissions import IsAuthenticated
+from django.db import models
 
 class PostViewSet(viewsets.ModelViewSet):
-    queryset = Post.objects.all()
+    # queryset = Post.objects.all()
     serializer_class = PostSerializer
     parser_classes = (JSONParser, MultiPartParser, FormParser)
     permission_classes = [IsAuthenticatedOrReadOnly]
+
+    def get_queryset(self):
+        user = self.request.user
+        if user.is_authenticated:
+            return Post.objects.filter(models.Q(status='public') | models.Q(author=user))
+        else:
+            return Post.objects.filter(status='public')
 
     def perform_create(self, serializer):
         serializer.save(author=self.request.user)
@@ -44,6 +52,17 @@ class PostViewSet(viewsets.ModelViewSet):
         post.dislikes += 1
         post.save()
         return Response(self.get_serializer(post).data)
+
+    @action(detail=True, methods=['post'], permission_classes=[IsAuthenticated])
+    def toggle_privacy(self, request, pk=None):
+        post = self.get_object()
+        if post.author != request.user:
+            return Response({"detail": "You can only change privacy of your own posts."},
+                            status=status.HTTP_403_FORBIDDEN)
+
+        post.status = 'private' if post.status == 'public' else 'public'
+        post.save()
+        return Response({'status': post.status})
 
 
 class RegisterSerializer(serializers.ModelSerializer):
