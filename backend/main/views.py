@@ -1,7 +1,7 @@
 from rest_framework import viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
-from .models import Post
+from .models import Post, Vote
 from .serializers import PostSerializer, ChangePasswordSerializer
 from rest_framework.views import APIView
 from rest_framework.parsers import MultiPartParser, FormParser, JSONParser
@@ -39,19 +39,35 @@ class PostViewSet(viewsets.ModelViewSet):
     #         return Response(serializer.data, status=status.HTTP_201_CREATED)
     #     return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
-    @action(detail=True, methods=["patch"])
-    def like(self, request, pk=None):
+    @action(detail=True, methods=['post'], permission_classes=[IsAuthenticated])
+    def vote(self, request, pk=None):
         post = self.get_object()
-        post.likes += 1
-        post.save()
-        return Response(self.get_serializer(post).data)
+        user = request.user
+        value = request.data.get('value')
+        print("Vote data:", request.data)
+        print("User:", user)
+        print("Post:", post.id)
 
-    @action(detail=True, methods=["patch"])
-    def dislike(self, request, pk=None):
-        post = self.get_object()
-        post.dislikes += 1
-        post.save()
-        return Response(self.get_serializer(post).data)
+        if value not in ['1', '-1', 1, -1]:
+            return Response({'detail': 'Invalid vote value. Use 1 for like or -1 for dislike.'},
+                            status=status.HTTP_400_BAD_REQUEST)
+
+        value = int(value)
+        vote, created = Vote.objects.get_or_create(user=user, post=post, defaults={'value': value})
+
+        if not created and vote.value == value:
+            vote.delete()
+            message = 'Vote removed.'
+        else:
+            vote.value = value
+            vote.save()
+            message = 'Vote updated.' if not created else 'Vote added.'
+
+        return Response({
+            'message': message,
+            'likes': post.likes,
+            'dislikes': post.dislikes
+        })
 
     @action(detail=True, methods=['post'], permission_classes=[IsAuthenticated])
     def toggle_privacy(self, request, pk=None):

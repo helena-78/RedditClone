@@ -3,7 +3,14 @@
 import { useState, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { getPosts, likePost, dislikePost, logoutUser, togglePrivacy } from '../services/api.js';
+import {
+  getPosts,
+  likePost,
+  dislikePost,
+  logoutUser,
+  togglePrivacy,
+  voteOnPost,
+} from '../services/api.js';
 import ErrorPopup from '../components/ErrorPopup';
 import SuccessPopup from '../components/SuccessPopup';
 
@@ -61,25 +68,44 @@ export default function Page() {
     fetchPosts();
   }, []);
 
-  const handleLike = async (postId: number) => {
+  const handleVote = async (postId: number, value: 1 | -1) => {
     try {
-      const updatedPost = await likePost(postId);
-      setPosts((prevPosts) => prevPosts.map((post) => (post.id === postId ? updatedPost : post)));
+      const updatedPost = await voteOnPost(postId, value);
+      setPosts((prevPosts) =>
+        prevPosts.map((post) =>
+          post.id === postId
+            ? { ...post, likes: updatedPost.likes, dislikes: updatedPost.dislikes }
+            : post,
+        ),
+      );
     } catch (err) {
-      setError('Error liking post. Try again later.');
+      setError('Error voting on post. Try again later.');
       console.error(err);
     }
   };
 
-  const handleDislike = async (postId: number) => {
-    try {
-      const updatedPost = await dislikePost(postId);
-      setPosts((prevPosts) => prevPosts.map((post) => (post.id === postId ? updatedPost : post)));
-    } catch (err) {
-      setError('Error disliking post. Try again later.');
-      console.error(err);
-    }
-  };
+  const handleLike = (postId: number) => handleVote(postId, 1);
+  const handleDislike = (postId: number) => handleVote(postId, -1);
+
+  // const handleLike = async (postId: number) => {
+  //   try {
+  //     const updatedPost = await likePost(postId);
+  //     setPosts((prevPosts) => prevPosts.map((post) => (post.id === postId ? updatedPost : post)));
+  //   } catch (err) {
+  //     setError('Error liking post. Try again later.');
+  //     console.error(err);
+  //   }
+  // };
+  //
+  // const handleDislike = async (postId: number) => {
+  //   try {
+  //     const updatedPost = await dislikePost(postId);
+  //     setPosts((prevPosts) => prevPosts.map((post) => (post.id === postId ? updatedPost : post)));
+  //   } catch (err) {
+  //     setError('Error disliking post. Try again later.');
+  //     console.error(err);
+  //   }
+  // };
 
   const handleTogglePrivacy = async (postId: number) => {
     try {
@@ -218,10 +244,18 @@ export default function Page() {
                 width: '50%',
               }}
             >
-              <div style={{ fontWeight: 'bold', marginBottom: '5px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  {post.author_display}
-                  {post.is_anonymous && <span style={{ fontSize: '14px' }}>🎭</span>}
-                </div>
+              <div
+                style={{
+                  fontWeight: 'bold',
+                  marginBottom: '5px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '8px',
+                }}
+              >
+                {post.author_display}
+                {post.is_anonymous && <span style={{ fontSize: '14px' }}>🎭</span>}
+              </div>
               {post.title && (
                 <div style={{ fontWeight: 'bold', marginBottom: '5px' }}>{post.title}</div>
               )}
