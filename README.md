@@ -175,10 +175,8 @@ The backend includes two main models:
 Each vote references both a User and a Post, ensuring one unique vote per user per post.
 
 ## Private posts 
-
 The get_queryset() method in the PostViewSet filters posts based on the current user.
 Authenticated users can see their own private posts, while unauthenticated or other users only see posts marked as public.
 
-When a user tries to view/modify a post, how do you check if they own it?
 Ownership is verified by comparing the author field of the post with the request.user.
 If they don’t match, the system returns a 403 Forbidden response — this ensures users can only modify or change the privacy of their own posts.
