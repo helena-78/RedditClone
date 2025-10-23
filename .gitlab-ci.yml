@@ -185,6 +185,31 @@ include:
 #  only:
 #    - main
 
+# deploy_to_vm:
+#   stage: deploy
+#   image: ubuntu:22.04
+#   dependencies:
+#     - backend-build
+#     - frontend-build
+#   before_script:
+#     - apt-get update -qq && apt-get install -y -qq openssh-client rsync unzip
+#     - mkdir -p ~/.ssh
+#     - chmod 700 ~/.ssh
+#     - echo "$SSH_PRIVATE_KEY_BASE64" | base64 -d > ~/.ssh/id_ed25519
+#     - chmod 600 ~/.ssh/id_ed25519
+#     - ssh-keyscan -H $SSH_HOST >> ~/.ssh/known_hosts
+#   script:
+#     - |
+#       rsync -avz --delete backend/ $SSH_USER@$SSH_HOST:/home/ubuntu/sp-dir/successful-project/backend/
+#       rsync -avz --delete frontend/.next/ $SSH_USER@$SSH_HOST:/home/ubuntu/sp-dir/successful-project/frontend/.next/
+
+#       ssh -i ~/.ssh/id_ed25519 $SSH_USER@$SSH_HOST << 'EOF'
+#         sudo systemctl restart gunicorn
+#         pm2 restart nextjs-app || pm2 start /home/ubuntu/sp-dir/successful-project/frontend --name nextjs-app
+#       EOF
+#   only:
+#     - main
+
 deploy_to_vm:
   stage: deploy
   image: ubuntu:22.04
@@ -202,10 +227,42 @@ deploy_to_vm:
     - |
       rsync -avz --delete backend/ $SSH_USER@$SSH_HOST:/home/ubuntu/sp-dir/successful-project/backend/
       rsync -avz --delete frontend/.next/ $SSH_USER@$SSH_HOST:/home/ubuntu/sp-dir/successful-project/frontend/.next/
+    - |
+      ssh -i ~/.ssh/id_ed25519 $SSH_USER@$SSH_HOST << 'ENDSSH'
+        cd /home/ubuntu/sp-dir/successful-project/backend
+        source venv/bin/activate
+        pip install -q gunicorn
+        
+        if [ ! -f /etc/systemd/system/gunicorn.service ]; then
+          sudo tee /etc/systemd/system/gunicorn.service > /dev/null << 'ENDSERVICE'
+      [Unit]
+      Description=gunicorn daemon
+      After=network.target
 
-      ssh -i ~/.ssh/id_ed25519 $SSH_USER@$SSH_HOST << 'EOF'
+      [Service]
+      User=ubuntu
+      Group=www-data
+      WorkingDirectory=/home/ubuntu/sp-dir/successful-project/backend
+      ExecStart=/home/ubuntu/sp-dir/successful-project/backend/venv/bin/gunicorn --workers 3 --bind 0.0.0.0:8000 config.wsgi:application
+
+      [Install]
+      WantedBy=multi-user.target
+      ENDSERVICE
+          sudo systemctl daemon-reload
+          sudo systemctl enable gunicorn
+        fi
+        
         sudo systemctl restart gunicorn
-        pm2 restart nextjs-app || pm2 start /home/ubuntu/sp-dir/successful-project/frontend --name nextjs-app
-      EOF
+        
+        if ! command -v pm2 &> /dev/null; then
+          curl -sL https://deb.nodesource.com/setup_18.x | sudo -E bash -
+          sudo apt-get install -y nodejs
+          sudo npm install -g pm2
+        fi
+        
+        cd /home/ubuntu/sp-dir/successful-project/frontend
+        pm2 restart nextjs-app || pm2 start npm --name nextjs-app -- start
+        pm2 save
+      ENDSSH
   only:
     - main
