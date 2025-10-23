@@ -147,25 +147,27 @@ deploy_to_vm:
     - backend-build
     - frontend-build
   before_script:
+    # Install required tools in the CI container
     - apt-get update -qq && apt-get install -y -qq openssh-client rsync python3 python3-venv python3-pip
+    # Setup SSH key
     - mkdir -p ~/.ssh
     - chmod 700 ~/.ssh
     - echo "$SSH_PRIVATE_KEY_BASE64" | base64 -d > ~/.ssh/id_ed25519
     - chmod 600 ~/.ssh/id_ed25519
     - ssh-keyscan -H $SSH_HOST >> ~/.ssh/known_hosts
   script:
-    # Step 1: Ensure directories exist on VM
+    # Step 1: Ensure project directory exists on VM
     - ssh -i ~/.ssh/id_ed25519 $SSH_USER@$SSH_HOST "mkdir -p /home/ubuntu/sp-dir/deploy/successful-project"
     
-    # Step 2: Rsync entire project root (requirements, backend, frontend)
+    # Step 2: Rsync the entire project root (excluding .git)
     - rsync -avz --exclude '.git' --delete ./ $SSH_USER@$SSH_HOST:/home/ubuntu/sp-dir/deploy/successful-project/
     
-    # Step 3: Run commands on VM
+    # Step 3: SSH into VM and set up environment & services
     - |
       ssh -i ~/.ssh/id_ed25519 $SSH_USER@$SSH_HOST 'bash -s' << 'ENDSSH'
       cd /home/ubuntu/sp-dir/deploy/successful-project
 
-      # Create venv if missing
+      # Create venv in project root if missing
       if [ ! -d "venv" ]; then
           python3 -m venv venv
       fi
@@ -175,11 +177,11 @@ deploy_to_vm:
       pip install --upgrade pip
       pip install -r requirements.txt
 
-      # Restart backend
+      # Restart backend service
       cd backend
       sudo systemctl restart gunicorn
 
-      # Restart frontend
+      # Restart frontend service
       cd ../frontend
       pm2 restart nextjs-app || pm2 start npm --name nextjs-app -- start
       pm2 save
