@@ -131,3 +131,52 @@ npm run dev      # Start dev server with hot reload on http://localhost:3000
 npm run build    # Build for production
 npm run lint     # Run ESLint
 ```
+
+# Authentication System
+### Authentication work (registration, login, sessions)
+
+The application uses JWT-based authentication provided by djangorestframework-simplejwt.
+Users can register with a unique username and password. Upon login, they receive access and refresh tokens, which are required for authorized actions (e.g., creating posts, voting, changing passwords).
+Unauthenticated users can still view public posts and create anonymous ones, but cannot perform user-specific actions.
+
+### Password hashing algorithm
+
+Django’s built-in PBKDF2 algorithm with SHA256 is used for password hashing.
+It’s secure, slow by design (to resist brute-force attacks), and supported natively by Django, ensuring strong protection for stored passwords.
+
+### User post ownership 
+
+Each post is linked to its author via a ForeignKey to the User model.
+For anonymous posts, the is_anonymous flag is set to True, and the displayed username is replaced with "Anonymous", while ownership is still maintained internally for permissions and management.
+
+## Database
+The application uses PostgreSQL as the primary database.
+PostgreSQL is a powerful, reliable, and production-ready relational database that integrates seamlessly with Django ORM.
+
+Database credentials (name, user, password, host, and port) are managed through environment variables in the DATABASES setting of settings.py.
+This allows flexible configuration across environments (development, testing, production) without hardcoding sensitive information.
+
+```bash
+DATABASES = {
+    "default": {
+        "ENGINE": "django.db.backends.postgresql",
+        "NAME": os.getenv("POSTGRES_DB"),
+        "USER": os.getenv("POSTGRES_USER"),
+        "PASSWORD": os.getenv("POSTGRES_PASSWORD"),
+        "HOST": os.getenv("POSTGRES_HOST"),
+        "PORT": os.getenv("POSTGRES_PORT"),
+    }
+}
+```
+
+The backend includes two main models:
+- Post – stores information about each post: title, content, image, timestamps, privacy status (public/private), and author.
+- Vote – stores user votes (like/dislike) for each post.
+Each vote references both a User and a Post, ensuring one unique vote per user per post.
+
+## Private posts 
+The get_queryset() method in the PostViewSet filters posts based on the current user.
+Authenticated users can see their own private posts, while unauthenticated or other users only see posts marked as public.
+
+Ownership is verified by comparing the author field of the post with the request.user.
+If they don’t match, the system returns a 403 Forbidden response — this ensures users can only modify or change the privacy of their own posts.
