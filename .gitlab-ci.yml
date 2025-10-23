@@ -69,12 +69,12 @@ unit-tests:
   image: python:3.12
   services:
     - postgres:15
-#  variables:
-#    POSTGRES_DB: test_db
-#    POSTGRES_USER: postgres
-#    POSTGRES_PASSWORD: postgres
-#    POSTGRES_HOST_AUTH_METHOD: trust
-#    DATABASE_URL: "postgresql://postgres:postgres@postgres:5432/test_db"
+  variables:
+    POSTGRES_DB: test_db
+    POSTGRES_USER: postgres
+    POSTGRES_PASSWORD: $POSTGRES_PASSWORD_SECRET
+    POSTGRES_HOST_AUTH_METHOD: trust
+    DATABASE_URL: "postgresql://postgres:postgres@postgres:5432/test_db"
   before_script:
     - pip install -r requirements.txt
     - cd backend
