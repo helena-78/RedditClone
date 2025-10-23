@@ -110,12 +110,16 @@ backend-build:
     POSTGRES_HOST: postgres
   before_script:
     - pip install -r requirements.txt
-    - cd backend
   script:
+    - cd backend
     - python manage.py migrate
+  artifacts:
+    paths:
+      - backend/
   only:
     - main
     - Kirill_branch
+
 
 frontend-build:
   stage: build
@@ -156,6 +160,10 @@ deploy_to_vm:
     - |
       ssh -i ~/.ssh/id_ed25519 $SSH_USER@$SSH_HOST << 'ENDSSH'
         cd /home/ubuntu/sp-dir/deploy/successful-project/backend
+        if [ ! -d "venv" ]; then
+          python3 -m venv venv
+        fi
+        
         source venv/bin/activate
         pip install -q gunicorn
         
