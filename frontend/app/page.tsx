@@ -152,6 +152,7 @@ export default function Page() {
         <div style={{ display: 'flex', gap: '10px' }}>
           {isLoggedIn ? (
             <>
+              <span style={{ fontWeight: 'bold' }}>Hello, {currentUser}!</span>
               <Link
                 href="/create-post"
                 style={{
