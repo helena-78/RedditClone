@@ -10,7 +10,7 @@ stages:
   - format
   - test
   - build
-  - deploy
+  # - deploy
 
 pylint:
   stage: lint
@@ -95,20 +95,6 @@ unit-tests:
     - main
     - Kirill_branch
     - merge_requests
-
-
-#hello_world:
-#  stage: test
-#  script:
-#    - echo "Hello World"
-#  only:
-#    - main
-#sast:
-#  stage: test
-#
-#include:
-#  - template: Security/SAST.gitlab-ci.yml
-
 
 # ---------- Build ----------
 backend-build:
