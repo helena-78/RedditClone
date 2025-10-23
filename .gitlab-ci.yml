@@ -225,12 +225,15 @@ deploy_to_vm:
     # Step 3: SSH commands on VM
     - |
       ssh -i ~/.ssh/id_ed25519 $SSH_USER@$SSH_HOST 'bash -s' << 'ENDSSH'
-      cd /home/ubuntu/sp-dir/deploy/successful-project/backend
-      # Create virtualenv if missing
+      cd /home/ubuntu/sp-dir/deploy/successful-project
+      # Create venv if missing
       if [ ! -d "venv" ]; then
           python3 -m venv venv
       fi
       source venv/bin/activate
+      pip install -r requirements.txt
+
+      cd /home/ubuntu/sp-dir/deploy/successful-project/backend
       pip install -r requirements.txt
       sudo systemctl restart gunicorn
 
