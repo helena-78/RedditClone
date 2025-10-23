@@ -221,6 +221,7 @@ deploy_to_vm:
     # Step 2: Rsync backend/frontend
     - rsync -avz --delete backend/ $SSH_USER@$SSH_HOST:/home/ubuntu/sp-dir/deploy/successful-project/backend/
     - rsync -avz --delete frontend/.next/ $SSH_USER@$SSH_HOST:/home/ubuntu/sp-dir/deploy/successful-project/frontend/.next/
+    - rsync -avz requirements.txt $SSH_USER@$SSH_HOST:/home/ubuntu/sp-dir/deploy/successful-project/
     
     # Step 3: SSH commands on VM
     - |
