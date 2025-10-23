@@ -140,6 +140,67 @@ frontend-build:
 include:
   - template: Security/Secret-Detection.gitlab-ci.yml
 
+# deploy_to_vm:
+#   stage: deploy
+#   image: ubuntu:22.04
+#   dependencies:
+#     - backend-build
+#     - frontend-build
+#   before_script:
+#     - apt-get update -qq && apt-get install -y -qq openssh-client rsync unzip
+#     - mkdir -p ~/.ssh
+#     - chmod 700 ~/.ssh
+#     - echo "$SSH_PRIVATE_KEY_BASE64" | base64 -d > ~/.ssh/id_ed25519
+#     - chmod 600 ~/.ssh/id_ed25519
+#     - ssh-keyscan -H $SSH_HOST >> ~/.ssh/known_hosts
+#   script:
+#     - |
+#       rsync -avz --delete backend/ $SSH_USER@$SSH_HOST:/home/ubuntu/sp-dir/deploy/successful-project/backend/
+#       rsync -avz --delete frontend/.next/ $SSH_USER@$SSH_HOST:/home/ubuntu/sp-dir/deploy/successful-project/frontend/.next/
+#     - |
+#       ssh -i ~/.ssh/id_ed25519 $SSH_USER@$SSH_HOST << 'ENDSSH'
+#         cd /home/ubuntu/sp-dir/deploy/successful-project/backend
+#         if [ ! -d "venv" ]; then
+#           python3 -m venv venv
+#         fi
+        
+#         source venv/bin/activate
+#         pip install -q gunicorn
+        
+#         if [ ! -f /etc/systemd/system/gunicorn.service ]; then
+#           sudo tee /etc/systemd/system/gunicorn.service > /dev/null << 'ENDSERVICE'
+#       [Unit]
+#       Description=gunicorn daemon
+#       After=network.target
+
+#       [Service]
+#       User=ubuntu
+#       Group=www-data
+#       WorkingDirectory=/home/ubuntu/sp-dir/deploy/successful-project/backend
+#       ExecStart=/home/ubuntu/sp-dir/deploy/successful-project/backend/venv/bin/gunicorn --workers 3 --bind 0.0.0.0:8000 config.wsgi:application
+
+#       [Install]
+#       WantedBy=multi-user.target
+#       ENDSERVICE
+#           sudo systemctl daemon-reload
+#           sudo systemctl enable gunicorn
+#         fi
+        
+#         sudo systemctl restart gunicorn
+        
+#         if ! command -v pm2 &> /dev/null; then
+#           curl -sL https://deb.nodesource.com/setup_18.x | sudo -E bash -
+#           sudo apt-get install -y nodejs
+#           sudo npm install -g pm2
+#         fi
+        
+#         cd /home/ubuntu/sp-dir/deploy/successful-project/frontend
+#         pm2 restart nextjs-app || pm2 start npm --name nextjs-app -- start
+#         pm2 save
+#       ENDSSH
+#   only:
+#     - main
+
 deploy_to_vm:
   stage: deploy
   image: ubuntu:22.04
@@ -147,56 +208,35 @@ deploy_to_vm:
     - backend-build
     - frontend-build
   before_script:
-    - apt-get update -qq && apt-get install -y -qq openssh-client rsync unzip
+    - apt-get update -qq && apt-get install -y -qq openssh-client rsync
     - mkdir -p ~/.ssh
     - chmod 700 ~/.ssh
     - echo "$SSH_PRIVATE_KEY_BASE64" | base64 -d > ~/.ssh/id_ed25519
     - chmod 600 ~/.ssh/id_ed25519
     - ssh-keyscan -H $SSH_HOST >> ~/.ssh/known_hosts
   script:
+    # Step 1: Create backend/frontend directories on VM
+    - ssh -i ~/.ssh/id_ed25519 $SSH_USER@$SSH_HOST "mkdir -p /home/ubuntu/sp-dir/deploy/successful-project/backend /home/ubuntu/sp-dir/deploy/successful-project/frontend"
+    
+    # Step 2: Rsync backend/frontend
+    - rsync -avz --delete backend/ $SSH_USER@$SSH_HOST:/home/ubuntu/sp-dir/deploy/successful-project/backend/
+    - rsync -avz --delete frontend/.next/ $SSH_USER@$SSH_HOST:/home/ubuntu/sp-dir/deploy/successful-project/frontend/.next/
+    
+    # Step 3: SSH commands on VM
     - |
-      rsync -avz --delete backend/ $SSH_USER@$SSH_HOST:/home/ubuntu/sp-dir/deploy/successful-project/backend/
-      rsync -avz --delete frontend/.next/ $SSH_USER@$SSH_HOST:/home/ubuntu/sp-dir/deploy/successful-project/frontend/.next/
-    - |
-      ssh -i ~/.ssh/id_ed25519 $SSH_USER@$SSH_HOST << 'ENDSSH'
-        cd /home/ubuntu/sp-dir/deploy/successful-project/backend
-        if [ ! -d "venv" ]; then
+      ssh -i ~/.ssh/id_ed25519 $SSH_USER@$SSH_HOST 'bash -s' << 'ENDSSH'
+      cd /home/ubuntu/sp-dir/deploy/successful-project/backend
+      # Create virtualenv if missing
+      if [ ! -d "venv" ]; then
           python3 -m venv venv
-        fi
-        
-        source venv/bin/activate
-        pip install -q gunicorn
-        
-        if [ ! -f /etc/systemd/system/gunicorn.service ]; then
-          sudo tee /etc/systemd/system/gunicorn.service > /dev/null << 'ENDSERVICE'
-      [Unit]
-      Description=gunicorn daemon
-      After=network.target
+      fi
+      source venv/bin/activate
+      pip install -r requirements.txt
+      sudo systemctl restart gunicorn
 
-      [Service]
-      User=ubuntu
-      Group=www-data
-      WorkingDirectory=/home/ubuntu/sp-dir/deploy/successful-project/backend
-      ExecStart=/home/ubuntu/sp-dir/deploy/successful-project/backend/venv/bin/gunicorn --workers 3 --bind 0.0.0.0:8000 config.wsgi:application
-
-      [Install]
-      WantedBy=multi-user.target
-      ENDSERVICE
-          sudo systemctl daemon-reload
-          sudo systemctl enable gunicorn
-        fi
-        
-        sudo systemctl restart gunicorn
-        
-        if ! command -v pm2 &> /dev/null; then
-          curl -sL https://deb.nodesource.com/setup_18.x | sudo -E bash -
-          sudo apt-get install -y nodejs
-          sudo npm install -g pm2
-        fi
-        
-        cd /home/ubuntu/sp-dir/deploy/successful-project/frontend
-        pm2 restart nextjs-app || pm2 start npm --name nextjs-app -- start
-        pm2 save
+      cd /home/ubuntu/sp-dir/deploy/successful-project/frontend
+      pm2 restart nextjs-app || pm2 start npm --name nextjs-app -- start
+      pm2 save
       ENDSSH
   only:
     - main
