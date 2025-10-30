@@ -24,8 +24,8 @@ services:
   # Django Backend
   backend:
     build:
-      context: ./backend
-      dockerfile: Dockerfile
+      context: .       
+      dockerfile: backend/Dockerfile
     container_name: successful-project-backend
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-socialdb}
