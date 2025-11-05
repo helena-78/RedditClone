@@ -16,7 +16,7 @@ from channels.security.websocket import AllowedHostsOriginValidator
 
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "successful_project.settings")
 
-application = get_asgi_application()
+django_asgi_app = get_asgi_application()
 
 # Import your routing after Django is initialized
 from main import routing  # Create this file next
