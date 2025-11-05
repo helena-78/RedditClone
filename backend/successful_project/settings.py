@@ -102,6 +102,15 @@ WSGI_APPLICATION = "successful_project.wsgi.application"
 
 ASGI_APPLICATION = 'successful_project.asgi.application'
 
+CHANNEL_LAYERS = {
+    'default': {
+        'BACKEND': 'channels_redis.core.RedisChannelLayer',
+        'CONFIG': {
+            "hosts": [('127.0.0.1', 6379)],  # Adjust if Redis is elsewhere
+        },
+    },
+}
+
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
