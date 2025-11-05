@@ -51,4 +51,4 @@ HEALTHCHECK --interval=30s --timeout=10s --start-period=40s --retries=3 \
 # Note: Adjust 'main.wsgi:application' if your wsgi module is named differently
 CMD python manage.py migrate && \
     gunicorn --workers 3 --bind 0.0.0.0:8000 --timeout 120 \
-    --access-logfile - --error-logfile - main.wsgi:application
+    --access-logfile - --error-logfile - successful_project.wsgi:application
