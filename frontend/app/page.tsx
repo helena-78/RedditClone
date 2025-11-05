@@ -1,18 +1,17 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import {
   getPosts,
-  likePost,
-  dislikePost,
   logoutUser,
   togglePrivacy,
   voteOnPost,
 } from '../services/api.js';
 import ErrorPopup from '../components/ErrorPopup';
 import SuccessPopup from '../components/SuccessPopup';
+import { wsService } from './services/websocket';
 
 interface Post {
   id: number;
@@ -33,11 +32,10 @@ export default function Page() {
   const [successMessage, setSuccessMessage] = useState('');
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [currentUser, setCurrentUser] = useState<string | null>(null);
+  const [wsConnected, setWsConnected] = useState(false);
   const router = useRouter();
 
-  //const searchParams = useSearchParams();
-
-  // Проверка авторизации
+  // Check authentication
   useEffect(() => {
     const token = localStorage.getItem('token');
     const username = localStorage.getItem('username');
@@ -45,6 +43,7 @@ export default function Page() {
     setIsLoggedIn(!!token);
   }, []);
 
+  // Check for password changed success message
   useEffect(() => {
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search);
@@ -64,8 +63,65 @@ export default function Page() {
     }
   };
 
+  // Initial fetch of posts
   useEffect(() => {
     fetchPosts();
+  }, []);
+
+  // WebSocket connection and event handlers
+  useEffect(() => {
+    // Connect to WebSocket
+    wsService.connect('posts');
+    setWsConnected(wsService.isConnected());
+
+    // Check connection status periodically
+    const checkConnection = setInterval(() => {
+      setWsConnected(wsService.isConnected());
+    }, 1000);
+
+    // Handler for new posts
+    const handleNewPost = (data: any) => {
+      console.log('New post received:', data);
+      if (data.post) {
+        setPosts((prevPosts) => [data.post, ...prevPosts]);
+        setSuccessMessage('New post added!');
+        setTimeout(() => setSuccessMessage(''), 3000);
+      }
+    };
+
+    // Handler for post updates (likes, dislikes, privacy changes)
+    const handlePostUpdate = (data: any) => {
+      console.log('Post updated:', data);
+      if (data.post) {
+        setPosts((prevPosts) =>
+          prevPosts.map((post) =>
+            post.id === data.post.id ? { ...post, ...data.post } : post
+          )
+        );
+      }
+    };
+
+    // Handler for post deletion
+    const handlePostDelete = (data: any) => {
+      console.log('Post deleted:', data);
+      if (data.post_id) {
+        setPosts((prevPosts) => prevPosts.filter((post) => post.id !== data.post_id));
+      }
+    };
+
+    // Register event handlers
+    wsService.on('new_post', handleNewPost);
+    wsService.on('post_update', handlePostUpdate);
+    wsService.on('post_delete', handlePostDelete);
+
+    // Cleanup on unmount
+    return () => {
+      clearInterval(checkConnection);
+      wsService.off('new_post', handleNewPost);
+      wsService.off('post_update', handlePostUpdate);
+      wsService.off('post_delete', handlePostDelete);
+      wsService.disconnect();
+    };
   }, []);
 
   const handleVote = async (postId: number, value: 1 | -1) => {
@@ -75,8 +131,8 @@ export default function Page() {
         prevPosts.map((post) =>
           post.id === postId
             ? { ...post, likes: updatedPost.likes, dislikes: updatedPost.dislikes }
-            : post,
-        ),
+            : post
+        )
       );
     } catch (err: any) {
       if (err.response && err.response.status === 401) {
@@ -91,33 +147,13 @@ export default function Page() {
   const handleLike = (postId: number) => handleVote(postId, 1);
   const handleDislike = (postId: number) => handleVote(postId, -1);
 
-  // const handleLike = async (postId: number) => {
-  //   try {
-  //     const updatedPost = await likePost(postId);
-  //     setPosts((prevPosts) => prevPosts.map((post) => (post.id === postId ? updatedPost : post)));
-  //   } catch (err) {
-  //     setError('Error liking post. Try again later.');
-  //     console.error(err);
-  //   }
-  // };
-  //
-  // const handleDislike = async (postId: number) => {
-  //   try {
-  //     const updatedPost = await dislikePost(postId);
-  //     setPosts((prevPosts) => prevPosts.map((post) => (post.id === postId ? updatedPost : post)));
-  //   } catch (err) {
-  //     setError('Error disliking post. Try again later.');
-  //     console.error(err);
-  //   }
-  // };
-
   const handleTogglePrivacy = async (postId: number) => {
     try {
       const updatedPost = await togglePrivacy(postId);
       setPosts((prevPosts) =>
         prevPosts.map((post) =>
-          post.id === postId ? { ...post, status: updatedPost.status } : post,
-        ),
+          post.id === postId ? { ...post, status: updatedPost.status } : post
+        )
       );
     } catch (err) {
       setError('Error changing privacy status.');
@@ -125,11 +161,11 @@ export default function Page() {
     }
   };
 
-  // === 🔹 Logout ===
   const handleLogout = () => {
     logoutUser();
     setIsLoggedIn(false);
     setCurrentUser(null);
+    wsService.disconnect();
     router.push('/');
   };
 
@@ -139,7 +175,25 @@ export default function Page() {
       {successMessage && (
         <SuccessPopup message={successMessage} onClose={() => setSuccessMessage('')} />
       )}
-      {/* Верхняя панель */}
+
+      {/* Connection Status Indicator */}
+      <div
+        style={{
+          position: 'fixed',
+          top: '10px',
+          right: '10px',
+          padding: '8px 12px',
+          borderRadius: '5px',
+          backgroundColor: wsConnected ? '#28a745' : '#dc3545',
+          color: 'white',
+          fontSize: '12px',
+          zIndex: 1000,
+        }}
+      >
+        {wsConnected ? '🟢 Connected' : '🔴 Disconnected'}
+      </div>
+
+      {/* Top Panel */}
       <div
         style={{
           display: 'flex',
@@ -229,7 +283,7 @@ export default function Page() {
         </div>
       </div>
 
-      {/* Список постов */}
+      {/* Posts List */}
       <div>
         {posts.length === 0 ? (
           <div style={{ textAlign: 'center', color: '#666', padding: '40px 0' }}>
