@@ -33,6 +33,8 @@ ALLOWED_HOSTS = ['193.40.154.146', 'localhost', '127.0.0.1', 'django-startup-okk
 # Application definition
 
 INSTALLED_APPS = [
+    "daphne",
+    "channels",
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
@@ -98,6 +100,7 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "successful_project.wsgi.application"
 
+ASGI_APPLICATION = 'successful_project.asgi.application'
 
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
