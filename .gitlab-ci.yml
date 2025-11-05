@@ -96,6 +96,7 @@ unit-tests:
     - main
     - Kirill_branch
     - merge_requests
+    - Katya_Branch
 
 # ---------- Build ----------
 backend-build:
@@ -120,6 +121,7 @@ backend-build:
   only:
     - main
     - Kirill_branch
+    - Katya_Branch
 
 
 frontend-build:
@@ -136,13 +138,14 @@ frontend-build:
   only:
     - main
     - Kirill_branch
+    - Katya_Branch
 
 # ---------- Container Build & Push ----------
 backend-container:
   stage: container
   image:
     name: quay.io/buildah/stable:latest
-    entrypoint: [""]
+    entrypoint: [ "" ]
   variables:
     IMAGE_TAG: $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHORT_SHA
     IMAGE_LATEST: $CI_REGISTRY_IMAGE/backend:latest
@@ -157,12 +160,13 @@ backend-container:
   only:
     - main
     - Kirill_branch
+    - Katya_Branch
 
 frontend-container:
   stage: container
   image:
     name: quay.io/buildah/stable:latest
-    entrypoint: [""]
+    entrypoint: [ "" ]
   variables:
     IMAGE_TAG: $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHORT_SHA
     IMAGE_LATEST: $CI_REGISTRY_IMAGE/frontend:latest
@@ -177,6 +181,7 @@ frontend-container:
   only:
     - main
     - Kirill_branch
+    - Katya_Branch
 
 # ---------- Secret Detection ----------
 include:
