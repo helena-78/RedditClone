@@ -11,7 +11,7 @@ import {
 } from '../services/api.js';
 import ErrorPopup from '../components/ErrorPopup';
 import SuccessPopup from '../components/SuccessPopup';
-import { wsService } from './services/websocket';
+import { wsService } from '../services/websocket.js';
 
 interface Post {
   id: number;
