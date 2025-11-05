@@ -15,12 +15,14 @@ RUN apt-get update && apt-get install -y \
     postgresql-client \
     libpq-dev \
     gcc \
+    curl \
     && rm -rf /var/lib/apt/lists/*
 
 # Install Python dependencies
 COPY requirements.txt .
 RUN pip install --upgrade pip && \
-    pip install -r requirements.txt
+    pip install -r requirements.txt && \
+    pip install gunicorn
 
 # Copy project files
 COPY . .
@@ -32,12 +34,21 @@ RUN mkdir -p /app/media/post_images && \
 # Collect static files (if you add static file serving later)
 RUN python manage.py collectstatic --noinput || true
 
+# Create non-root user
+RUN useradd -m -u 1000 appuser && \
+    chown -R appuser:appuser /app
+
+USER appuser
+
 # Expose port
 EXPOSE 8000
 
-# Health check
+# Health check - using curl instead of Python requests
 HEALTHCHECK --interval=30s --timeout=10s --start-period=40s --retries=3 \
-    CMD python -c "import requests; requests.get('http://localhost:8000/api/posts/', timeout=5)" || exit 1
+    CMD curl -f http://localhost:8000/api/posts/ || exit 1
 
-# Run gunicorn
-CMD ["gunicorn", "--workers", "3", "--bind", "0.0.0.0:8000", "--timeout", "120", "--access-logfile", "-", "--error-logfile", "-", "succesful_project.wsgi:application"]
+# Run migrations and start gunicorn
+# Note: Adjust 'main.wsgi:application' if your wsgi module is named differently
+CMD python manage.py migrate && \
+    gunicorn --workers 3 --bind 0.0.0.0:8000 --timeout 120 \
+    --access-logfile - --error-logfile - main.wsgi:application
