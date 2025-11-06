@@ -38,10 +38,10 @@ export default function RegisterPage() {
 
     setIsSubmitting(true);
     try {
-      await axios.post('https://django-startup-okk.cloud.ut.ee/api/register/', {
-        username: sanitizeInput(trimmedUsername),
-        password: trimmedPassword,
-      });
+      await registerUser({
+		  username: sanitizeInput(trimmedUsername),
+		  password: trimmedPassword,
+		});
       router.push('/login'); // после успешной регистрации — на страницу логина
     } catch (err: any) {
       const errorMsg =

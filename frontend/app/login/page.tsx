@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import axios from 'axios';
 import ErrorPopup from '../../components/ErrorPopup';
 import { sanitizeInput, validateUsername } from '../../utils/sanitize';
+import { loginUser } from './services/api';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -31,15 +32,10 @@ export default function LoginPage() {
 
     setIsSubmitting(true);
     try {
-      // Обратите внимание: путь должен точно соответствовать backend
-      // const res = await axios.post('https://django-startup-okk.cloud.ut.ee/api/login/', {
-      //   username,
-      //   password,
-      // });
-      const res = await axios.post('https://django-startup-okk.cloud.ut.ee/api/login/', {
-        username: sanitizeInput(trimmedUsername),
-        password: trimmedPassword,
-      });
+      const res = await loginUser({
+		  username: sanitizeInput(trimmedUsername),
+		  password: trimmedPassword,
+		});
 
       const { access, refresh } = res.data;
 
