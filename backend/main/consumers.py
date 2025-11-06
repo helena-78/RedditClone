@@ -12,7 +12,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
         Uses room_name from the URL (e.g., /ws/posts/).
         """
         self.room_name = self.scope['url_route']['kwargs']['room_name']
-        self.room_group_name = f'post_{self.room_name}'
+        self.room_group_name = 'post_posts'
 
         # Join the group
         await self.channel_layer.group_add(
