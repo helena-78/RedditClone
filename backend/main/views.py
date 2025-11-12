@@ -16,10 +16,11 @@ from rest_framework import generics
 from rest_framework.permissions import IsAuthenticated
 from django.db import models
 from html import escape
+from channels.layers import get_channel_layer
+from asgiref.sync import async_to_sync
 
 
 class PostViewSet(viewsets.ModelViewSet):
-    # queryset = Post.objects.all()
     serializer_class = PostSerializer
     parser_classes = (JSONParser, MultiPartParser, FormParser)
     permission_classes = [IsAuthenticatedOrReadOnly]
@@ -36,21 +37,42 @@ class PostViewSet(viewsets.ModelViewSet):
     def perform_create(self, serializer):
         serializer.save(author=self.request.user)
 
-    # def create(self, request, *args, **kwargs):
-    #     serializer = self.get_serializer(data=request.data)
-    #     if serializer.is_valid():
-    #         serializer.save()
-    #         return Response(serializer.data, status=status.HTTP_201_CREATED)
-    #     return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+    def create(self, request, *args, **kwargs):
+        """Create a new post and broadcast to WebSocket"""
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        self.perform_create(serializer)
+        
+        # Broadcast new post to WebSocket
+        self.broadcast_new_post(serializer.instance)
+        
+        headers = self.get_success_headers(serializer.data)
+        return Response(serializer.data, status=status.HTTP_201_CREATED, headers=headers)
+
+    def destroy(self, request, *args, **kwargs):
+        """Delete a post and broadcast to WebSocket"""
+        instance = self.get_object()
+        
+        # Only the author can delete
+        if instance.author != request.user:
+            return Response(
+                {'error': 'You do not have permission to delete this post.'},
+                status=status.HTTP_403_FORBIDDEN
+            )
+        
+        post_id = instance.id
+        self.perform_destroy(instance)
+        
+        # Broadcast deletion to WebSocket
+        self.broadcast_post_delete(post_id)
+        
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
     @action(detail=True, methods=["post"], permission_classes=[IsAuthenticated])
     def vote(self, request, pk=None):
         post = self.get_object()
         user = request.user
         value = request.data.get("value")
-        # print("Vote data:", request.data)
-        # print("User:", user)
-        # print("Post:", post.id)
 
         if value not in ["1", "-1", 1, -1]:
             return Response(
@@ -71,6 +93,9 @@ class PostViewSet(viewsets.ModelViewSet):
             vote.save()
             message = "Vote updated." if not created else "Vote added."
 
+        # Broadcast post update to WebSocket
+        self.broadcast_post_update(post)
+
         return Response(
             {"message": message, "likes": post.likes, "dislikes": post.dislikes}
         )
@@ -86,7 +111,65 @@ class PostViewSet(viewsets.ModelViewSet):
 
         post.status = "private" if post.status == "public" else "public"
         post.save()
+
+        # Broadcast post update to WebSocket
+        self.broadcast_post_update(post)
+
         return Response({"status": post.status})
+
+    # WebSocket broadcast methods
+    def broadcast_new_post(self, post):
+        """Broadcast new post creation to all connected WebSocket clients"""
+        channel_layer = get_channel_layer()
+        serializer = self.get_serializer(post)
+        
+        try:
+            async_to_sync(channel_layer.group_send)(
+                'post_posts',  # Must match room_group_name in consumer
+                {
+                    'type': 'post_event',
+                    'event': 'new_post',
+                    'post': serializer.data,
+                }
+            )
+            print(f"✅ Broadcasted new post: {post.id}")
+        except Exception as e:
+            print(f"❌ Error broadcasting new post: {e}")
+
+    def broadcast_post_update(self, post):
+        """Broadcast post update (likes, dislikes, privacy) to WebSocket clients"""
+        channel_layer = get_channel_layer()
+        serializer = self.get_serializer(post)
+        
+        try:
+            async_to_sync(channel_layer.group_send)(
+                'post_posts',
+                {
+                    'type': 'post_event',
+                    'event': 'post_update',
+                    'post': serializer.data,
+                }
+            )
+            print(f"✅ Broadcasted post update: {post.id}")
+        except Exception as e:
+            print(f"❌ Error broadcasting post update: {e}")
+
+    def broadcast_post_delete(self, post_id):
+        """Broadcast post deletion to WebSocket clients"""
+        channel_layer = get_channel_layer()
+        
+        try:
+            async_to_sync(channel_layer.group_send)(
+                'post_posts',
+                {
+                    'type': 'post_event',
+                    'event': 'post_delete',
+                    'post_id': post_id,
+                }
+            )
+            print(f"✅ Broadcasted post deletion: {post_id}")
+        except Exception as e:
+            print(f"❌ Error broadcasting post deletion: {e}")
 
 
 class RegisterView(generics.CreateAPIView):
