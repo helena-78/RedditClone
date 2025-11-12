@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import axios from 'axios';
 import ErrorPopup from '../../components/ErrorPopup';
 import { sanitizeInput, validateUsername } from '../../utils/sanitize';
-import { loginUser } from './services/api';
+import { loginUser } from '@/services/api';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -33,9 +33,9 @@ export default function LoginPage() {
     setIsSubmitting(true);
     try {
       const res = await loginUser({
-		  username: sanitizeInput(trimmedUsername),
-		  password: trimmedPassword,
-		});
+        username: sanitizeInput(trimmedUsername),
+        password: trimmedPassword,
+      });
 
       const { access, refresh } = res.data;
 
