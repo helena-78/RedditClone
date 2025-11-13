@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import axios from 'axios';
 import ErrorPopup from '../../components/ErrorPopup';
 import { sanitizeInput, validateUsername } from '../../utils/sanitize';
+import { registerUser } from '@/services/api';
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -39,9 +40,9 @@ export default function RegisterPage() {
     setIsSubmitting(true);
     try {
       await registerUser({
-		  username: sanitizeInput(trimmedUsername),
-		  password: trimmedPassword,
-		});
+        username: sanitizeInput(trimmedUsername),
+        password: trimmedPassword,
+      });
       router.push('/login'); // после успешной регистрации — на страницу логина
     } catch (err: any) {
       const errorMsg =
@@ -74,7 +75,7 @@ export default function RegisterPage() {
             type="text"
             value={username}
             onChange={(e) => setUsername(e.target.value)}
-            pattern="[a-zA-Z0-9_-]{3,20}"
+            pattern="[a-zA-Z0-9_\-]{3,20}"
             minLength={3}
             maxLength={20}
             required

@@ -27,7 +27,7 @@ SECRET_KEY = "django-insecure-_bccydxi5_u=vz60nj2=t*-8gw$gw7l19bnisg%b4uh&ya34q3
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = False
 
-ALLOWED_HOSTS = ['193.40.154.146', 'localhost', '127.0.0.1', 'django-startup-okk.cloud.ut.ee']
+ALLOWED_HOSTS = ['193.40.154.146', 'localhost', '127.0.0.1', 'django-startup-okk.cloud.ut.ee', 'djst-project.kubernetes.devops.cs.ut.ee']
 
 
 # Application definition
@@ -80,7 +80,9 @@ CORS_ALLOWED_ORIGINS = [
     "http://127.0.0.1:3000",
     "http://django-startup-okk.cloud.ut.ee",
     "https://django-startup-okk.cloud.ut.ee",
-    "http://localhost:51628"
+    "http://localhost:51628",
+    "http://djst-project.kubernetes.devops.cs.ut.ee",
+    "https://djst-project.kubernetes.devops.cs.ut.ee"
 ]
 
 
@@ -111,7 +113,7 @@ CHANNEL_LAYERS = {
     'default': {
         'BACKEND': 'channels_redis.core.RedisChannelLayer',
         'CONFIG': {
-            "hosts": [('127.0.0.1', 6379)],  # Adjust if Redis is elsewhere
+            "hosts": [('redis', 6379)],  # Adjust if Redis is elsewhere
         },
     },
 }

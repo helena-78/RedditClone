@@ -74,7 +74,7 @@ export default function LoginPage() {
             type="text"
             value={username}
             onChange={(e) => setUsername(e.target.value)}
-            pattern="[a-zA-Z0-9_-]{3,20}"
+            pattern="[a-zA-Z0-9_\-]{3,20}"
             minLength={3}
             maxLength={20}
             required

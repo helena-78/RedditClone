@@ -19,8 +19,8 @@ class WebSocketService {
     this.shouldReconnect = true;
 
     const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-    const wsUrl = `${protocol}//${window.location.host}/ws/${room}/`;
-
+    // const wsUrl = `${protocol}//${window.location.hostname}/ws/${room}/`;
+    const wsUrl = `${protocol}//djst-project.kubernetes.devops.cs.ut.ee/ws/${room}/`;
     console.log('Connecting to WebSocket:', wsUrl);
 
     try {
@@ -36,10 +36,10 @@ class WebSocketService {
         try {
           const data = JSON.parse(event.data);
           console.log('📨 WebSocket message received:', data);
-          
+
           // Call all registered handlers for this message type
           const handlers = this.messageHandlers.get(data.type) || [];
-          handlers.forEach(handler => handler(data));
+          handlers.forEach((handler) => handler(data));
         } catch (error) {
           console.error('Error parsing WebSocket message:', error);
         }
@@ -59,8 +59,10 @@ class WebSocketService {
         if (this.shouldReconnect && this.reconnectAttempts < this.maxReconnectAttempts) {
           this.reconnectAttempts++;
           const delay = Math.min(1000 * Math.pow(2, this.reconnectAttempts), 30000);
-          console.log(`Attempting to reconnect in ${delay}ms... (attempt ${this.reconnectAttempts})`);
-          
+          console.log(
+            `Attempting to reconnect in ${delay}ms... (attempt ${this.reconnectAttempts})`,
+          );
+
           this.reconnectTimeout = setTimeout(() => {
             this.connect(room);
           }, delay);

@@ -22,7 +22,7 @@ RUN apt-get update && apt-get install -y \
 COPY requirements.txt .
 RUN pip install --upgrade pip && \
     pip install -r requirements.txt && \
-    pip install gunicorn
+    pip install gunicorn daphne channels channels-redis
 
 # Copy project files
 COPY . .
@@ -50,5 +50,7 @@ HEALTHCHECK --interval=30s --timeout=10s --start-period=40s --retries=3 \
 # Run migrations and start gunicorn
 # Note: Adjust 'main.wsgi:application' if your wsgi module is named differently
 CMD python manage.py migrate && \
-    gunicorn --workers 3 --bind 0.0.0.0:8000 --timeout 120 \
-    --access-logfile - --error-logfile - successful_project.wsgi:application
+    daphne -b 0.0.0.0 -p 8000 successful_project.asgi:application
+#CMD python manage.py migrate && \
+#    gunicorn --workers 3 --bind 0.0.0.0:8000 --timeout 120 \
+#    --access-logfile - --error-logfile - successful_project.wsgi:application

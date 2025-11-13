@@ -1,18 +1,18 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: frontend-deployment
+  name: djst-frontend-deployment
   labels:
-    app: frontend
+    app: djst-frontend
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: frontend
+      app: djst-frontend
   template:
     metadata:
       labels:
-        app: frontend
+        app: djst-frontend
     spec:
       containers:
         - name: frontend
@@ -25,11 +25,10 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: frontend-service
+  name: djst-frontend-service
 spec:
   selector:
-    app: frontend
+    app: djst-frontend
   ports:
     - port: 3000
       targetPort: 3000
-  type: LoadBalancer

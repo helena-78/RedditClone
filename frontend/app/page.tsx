@@ -3,15 +3,10 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import {
-  getPosts,
-  logoutUser,
-  togglePrivacy,
-  voteOnPost,
-} from '../services/api.js';
+import { getPosts, logoutUser, togglePrivacy, voteOnPost } from '../services/api.js';
 import ErrorPopup from '../components/ErrorPopup';
 import SuccessPopup from '../components/SuccessPopup';
-import { wsService } from '../services/websocket.js';
+import { wsService } from '@/services/websocket';
 
 interface Post {
   id: number;
@@ -94,9 +89,7 @@ export default function Page() {
       console.log('Post updated:', data);
       if (data.post) {
         setPosts((prevPosts) =>
-          prevPosts.map((post) =>
-            post.id === data.post.id ? { ...post, ...data.post } : post
-          )
+          prevPosts.map((post) => (post.id === data.post.id ? { ...post, ...data.post } : post)),
         );
       }
     };
@@ -131,8 +124,8 @@ export default function Page() {
         prevPosts.map((post) =>
           post.id === postId
             ? { ...post, likes: updatedPost.likes, dislikes: updatedPost.dislikes }
-            : post
-        )
+            : post,
+        ),
       );
     } catch (err: any) {
       if (err.response && err.response.status === 401) {
@@ -152,8 +145,8 @@ export default function Page() {
       const updatedPost = await togglePrivacy(postId);
       setPosts((prevPosts) =>
         prevPosts.map((post) =>
-          post.id === postId ? { ...post, status: updatedPost.status } : post
-        )
+          post.id === postId ? { ...post, status: updatedPost.status } : post,
+        ),
       );
     } catch (err) {
       setError('Error changing privacy status.');

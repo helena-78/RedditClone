@@ -1,7 +1,7 @@
 // services/api.js
 import axios from 'axios';
 
-const API_BASE_URL = 'https://django-startup-okk.cloud.ut.ee/';
+const API_BASE_URL = 'http://djst-project.kubernetes.devops.cs.ut.ee';
 
 const api = axios.create({
   baseURL: API_BASE_URL,
@@ -19,14 +19,14 @@ api.interceptors.request.use((config) => {
 
 export const registerUser = async (userData) => {
   const response = await api.post('/api/register/', userData);
-  return response.data;
+  return response;
 };
 
 export const loginUser = async (credentials) => {
   const response = await api.post('/api/login/', credentials);
   const { access } = response.data;
   localStorage.setItem('token', access);
-  return response.data;
+  return response;
 };
 
 export const logoutUser = () => {
@@ -65,7 +65,7 @@ export const changePassword = async (currentPassword, newPassword) => {
   const token = localStorage.getItem('token');
   if (!token) throw new Error('User not authenticated');
 
-  const response = await axios.post(
+  const response = await api.post(
     '/api/change-password/',
     {
       current_password: currentPassword,
@@ -81,7 +81,7 @@ export const changePassword = async (currentPassword, newPassword) => {
 
 export const togglePrivacy = async (postId) => {
   const token = localStorage.getItem('token');
-  const res = await axios.post(
+  const res = await api.post(
     `/api/posts/${postId}/toggle_privacy/`,
     {},
     { headers: { Authorization: `Bearer ${token}` } },
@@ -91,7 +91,7 @@ export const togglePrivacy = async (postId) => {
 
 export const voteOnPost = async (postId, value) => {
   const token = localStorage.getItem('token');
-  const res = await axios.post(
+  const res = await api.post(
     `/api/posts/${postId}/vote/`,
     { value },
     { headers: { Authorization: `Bearer ${token}` } },
