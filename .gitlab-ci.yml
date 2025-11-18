@@ -186,51 +186,68 @@ frontend-container:
 include:
   - template: Security/Secret-Detection.gitlab-ci.yml
 
-deploy_to_vm:
+# deploy_to_vm:
+#   stage: deploy
+#   image: ubuntu:22.04
+#   dependencies:
+#     - backend-build
+#     - frontend-build
+#   before_script:
+#     # Install required tools in the CI container
+#     - apt-get update -qq && apt-get install -y -qq openssh-client rsync python3 python3-venv python3-pip
+#     # Setup SSH key
+#     - mkdir -p ~/.ssh
+#     - chmod 700 ~/.ssh
+#     - echo "$SSH_PRIVATE_KEY_BASE64" | base64 -d > ~/.ssh/id_ed25519
+#     - chmod 600 ~/.ssh/id_ed25519
+#     - ssh-keyscan -H $SSH_HOST >> ~/.ssh/known_hosts
+#   script:
+#     # Step 1: Ensure project directory exists on VM
+#     - ssh -i ~/.ssh/id_ed25519 $SSH_USER@$SSH_HOST "mkdir -p /home/ubuntu/sp-dir/deploy/successful-project"
+    
+#     # Step 2: Rsync the entire project root (excluding .git)
+#     - rsync -avz --exclude '.git' --delete ./ $SSH_USER@$SSH_HOST:/home/ubuntu/sp-dir/deploy/successful-project/
+    
+#     # Step 3: SSH into VM and set up environment & services
+#     - |
+#       ssh -i ~/.ssh/id_ed25519 $SSH_USER@$SSH_HOST 'bash -s' << 'ENDSSH'
+#       cd /home/ubuntu/sp-dir/deploy/successful-project
+
+#       # Create venv in project root if missing
+#       if [ ! -d "venv" ]; then
+#           python3 -m venv venv
+#       fi
+
+#       # Activate venv and install dependencies
+#       source venv/bin/activate
+#       pip install --upgrade pip
+#       pip install -r requirements.txt
+
+#       # Restart backend service
+#       cd backend
+#       sudo systemctl restart gunicorn
+
+#       # Restart frontend service
+#       cd ../frontend
+#       pm2 restart nextjs-app || pm2 start npm --name nextjs-app -- start
+#       pm2 save
+#       ENDSSH
+#   only:
+#     - main
+deploy_to_k8s:
   stage: deploy
-  image: ubuntu:22.04
-  dependencies:
-    - backend-build
-    - frontend-build
+  image: alpine:3.19
   before_script:
-    # Install required tools in the CI container
-    - apt-get update -qq && apt-get install -y -qq openssh-client rsync python3 python3-venv python3-pip
-    # Setup SSH key
-    - mkdir -p ~/.ssh
-    - chmod 700 ~/.ssh
-    - echo "$SSH_PRIVATE_KEY_BASE64" | base64 -d > ~/.ssh/id_ed25519
-    - chmod 600 ~/.ssh/id_ed25519
-    - ssh-keyscan -H $SSH_HOST >> ~/.ssh/known_hosts
-  script:
-    # Step 1: Ensure project directory exists on VM
-    - ssh -i ~/.ssh/id_ed25519 $SSH_USER@$SSH_HOST "mkdir -p /home/ubuntu/sp-dir/deploy/successful-project"
-    
-    # Step 2: Rsync the entire project root (excluding .git)
-    - rsync -avz --exclude '.git' --delete ./ $SSH_USER@$SSH_HOST:/home/ubuntu/sp-dir/deploy/successful-project/
-    
-    # Step 3: SSH into VM and set up environment & services
-    - |
-      ssh -i ~/.ssh/id_ed25519 $SSH_USER@$SSH_HOST 'bash -s' << 'ENDSSH'
-      cd /home/ubuntu/sp-dir/deploy/successful-project
+    - apk add --no-cache bash kubectl
+  script: |
+    sed -i "s|image: .*/backend:.*|image: $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHORT_SHA|" k8s/backend-deployment.yaml
+    sed -i "s|image: .*/frontend:.*|image: $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHORT_SHA|" k8s/frontend-deployment.yaml
 
-      # Create venv in project root if missing
-      if [ ! -d "venv" ]; then
-          python3 -m venv venv
-      fi
+    kubectl config set-cluster k8s --server="$KUBE_URL" --insecure-skip-tls-verify=true
+    kubectl config set-credentials gitlab --token="$KUBE_TOKEN"
+    kubectl config set-context default --cluster=k8s --user=gitlab --namespace=$KUBE_NAMESPACE
+    kubectl config use-context default
 
-      # Activate venv and install dependencies
-      source venv/bin/activate
-      pip install --upgrade pip
-      pip install -r requirements.txt
-
-      # Restart backend service
-      cd backend
-      sudo systemctl restart gunicorn
-
-      # Restart frontend service
-      cd ../frontend
-      pm2 restart nextjs-app || pm2 start npm --name nextjs-app -- start
-      pm2 save
-      ENDSSH
+    kubectl apply -f k8s/
   only:
     - main
