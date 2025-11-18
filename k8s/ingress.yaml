@@ -7,7 +7,12 @@ metadata:
     nginx.ingress.kubernetes.io/proxy-read-timeout: "86400"
     nginx.ingress.kubernetes.io/proxy-send-timeout: "86400"
     nginx.ingress.kubernetes.io/enable-websocket: "true"
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
 spec:
+  tls:
+    - hosts:
+        - djst-project.kubernetes.devops.cs.ut.ee
+      secretName: djst-project-tls
   rules:
     - host: djst-project.kubernetes.devops.cs.ut.ee
       http:
