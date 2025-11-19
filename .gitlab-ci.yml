@@ -16,6 +16,9 @@ stages:
 check-k8s-permissions:
   image: bitnami/kubectl:latest
   stage: test
+  before_script:
+  - echo "$KUBECONFIG_CONTENT" > kubeconfig
+  - export KUBECONFIG=$PWD/kubeconfig
   script:
     - kubectl config view
     - kubectl auth can-i create pods -n django-startup-staging
