@@ -17,12 +17,10 @@ check-k8s-permissions:
   image: bitnami/kubectl:latest
   stage: test
   before_script:
-  - echo "$KUBECONFIG_CONTENT" | sed 's/\\n/\n/g' > kubeconfig
-  - export KUBECONFIG=$PWD/kubeconfig
+    - export KUBECONFIG="$KUBECONFIG_CONTENT"
   script:
-    - kubectl config view
+    - kubectl get pods -n django-startup-staging
     - kubectl auth can-i create pods -n django-startup-staging
-    - kubectl auth can-i get secret gitlab-registry-secret -n django-startup-staging
 
 
 # # pylint:
