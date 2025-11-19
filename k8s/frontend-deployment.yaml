@@ -16,7 +16,7 @@ spec:
     spec:
       containers:
         - name: frontend
-          image: registry.hpc.ut.ee/django-startup/frontend:latest
+          image: registry.gitlab.cs.ut.ee/devops/teams/django-startup/successful-project/frontend-new:latest
           ports:
             - containerPort: 3000
       imagePullSecrets:

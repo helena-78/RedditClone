@@ -28,7 +28,7 @@ spec:
           volumeMounts:
             - name: postgres-storage
               mountPath: /var/lib/postgresql/data
-              subPath: postgres
+              #subPath: postgres
           resources:
             requests:
               memory: "256Mi"
@@ -54,5 +54,5 @@ spec:
             periodSeconds: 5
       volumes:
         - name: postgres-storage
-          emptyDir:
-            sizeLimit: 400Mi
+          persistentVolumeClaim:
+            claimName: postgres-pvc
