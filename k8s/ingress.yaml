@@ -24,6 +24,20 @@ spec:
                 name: backend-service
                 port:
                   number: 8000
+          - path: /healthz
+            pathType: Prefix
+            backend:
+              service:
+                name: backend-service
+                port:
+                  number: 8000
+          - path: /readyz
+            pathType: Prefix
+            backend:
+              service:
+                name: backend-service
+                port:
+                  number: 8000
           - path: /ws
             pathType: Prefix
             backend:
