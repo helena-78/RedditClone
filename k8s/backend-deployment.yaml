@@ -35,9 +35,9 @@ spec:
                 name: backend-config
             - secretRef:
                 name: backend-secret
-          # volumeMounts:
-          #   - name: media-storage
-          #     mountPath: /app/media
+          volumeMounts:
+            - name: media-storage
+              mountPath: /app/media
           livenessProbe:
             httpGet:
               path: /healthz
