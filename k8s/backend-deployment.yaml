@@ -35,12 +35,33 @@ spec:
                 name: backend-config
             - secretRef:
                 name: backend-secret
+          # volumeMounts:
+          #   - name: media-storage
+          #     mountPath: /app/media
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8000
+              httpHeaders:
+                - name: Host
+                  value: djst-project.kubernetes.devops.cs.ut.ee
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 8000
+              httpHeaders:
+                - name: Host
+                  value: djst-project.kubernetes.devops.cs.ut.ee
+            initialDelaySeconds: 5
+            periodSeconds: 5
       volumes:
         - name: media-volume
           persistentVolumeClaim:
             claimName: backend-media-pvc
       imagePullSecrets:
-        - name: gitlab-registry-secret
+        - name: gitlab-registry-secret2
 ---
 apiVersion: v1
 kind: Service

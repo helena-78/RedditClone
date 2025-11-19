@@ -22,6 +22,7 @@ from django.conf.urls.static import static
 from django.views.static import serve
 from django.http import HttpResponse
 from django.db import connection
+from main.views import metrics_view
 
 def healthz(request):
     return HttpResponse("ok", status=200)
@@ -38,7 +39,8 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("api/", include("main.urls")),  # Наш API
     path("healthz", healthz),   # <--- HERE
-    path("readyz", readyz), 
+    path("readyz", readyz),
+    path("metrics", metrics_view),
 ]
 urlpatterns += [
     path('media/<path:path>', serve, {'document_root': settings.MEDIA_ROOT}),
