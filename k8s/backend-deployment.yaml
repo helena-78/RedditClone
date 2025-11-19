@@ -58,7 +58,7 @@ spec:
         - name: media-storage
           emptyDir: {}
       imagePullSecrets:
-        - name: gitlab-registry-secret
+        - name: gitlab-registry-secret2
 ---
 apiVersion: v1
 kind: Service
