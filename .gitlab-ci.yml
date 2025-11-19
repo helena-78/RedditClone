@@ -11,7 +11,7 @@ stages:
   - test
   # - build
   # - container
-  # - deploy
+  - deploy
 
 check-k8s-permissions:
   image: bitnami/kubectl:latest
@@ -22,6 +22,25 @@ check-k8s-permissions:
     - kubectl get pods -n django-startup-staging
     - kubectl auth can-i create pods -n django-startup-staging
 
+deploy-k8s-only:
+  stage: deploy
+  image: bitnami/kubectl:latest
+  before_script:
+    - export KUBECONFIG="$KUBECONFIG_CONTENT"
+    - kubectl config use-context user@kubernetes-cicd-serviceaccount
+  script:
+    - echo "Applying Kubernetes manifests without building new containers..."
+    - kubectl apply -f k8s/backend-deployment.yaml -n django-startup-staging
+    - kubectl apply -f k8s/frontend-deployment.yaml -n django-startup-staging
+    - kubectl get pods -n django-startup-staging
+    - kubectl get services -n django-startup-staging
+  only:
+    - main
+  when: manual  # Manual trigger to avoid accidental deploys
+  environment:
+    name: staging-k8s-only
+    kubernetes:
+      namespace: django-startup-staging
 
 # # pylint:
 # #   stage: lint
