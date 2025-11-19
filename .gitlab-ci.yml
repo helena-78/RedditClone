@@ -45,6 +45,37 @@ deploy-k8s-only:
     kubernetes:
       namespace: django-startup-staging
 
+test-container-build:
+  stage: build
+  image:
+    name: quay.io/buildah/stable:latest
+    entrypoint: [""]
+  variables:
+    STORAGE_DRIVER: vfs
+    # Use test tags to avoid overwriting production images
+    BACKEND_TEST_TAG: $CI_REGISTRY_IMAGE/backend-new:test-$CI_COMMIT_SHORT_SHA
+    FRONTEND_TEST_TAG: $CI_REGISTRY_IMAGE/frontend-new:test-$CI_COMMIT_SHORT_SHA
+  before_script:
+    - buildah login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+  script:
+    - echo "Building backend container for testing..."
+    - |
+      buildah bud \
+        -f backend/Dockerfile \
+        --build-arg SECRET_KEY="${DJANGO_SECRET_KEY}" \
+        -t "${BACKEND_TEST_TAG}" \
+        ./backend
+    - buildah push "${BACKEND_TEST_TAG}"
+    
+    - echo "Building frontend container for testing..."
+    - buildah bud -f frontend/Dockerfile -t "${FRONTEND_TEST_TAG}" ./frontend
+    - buildah push "${FRONTEND_TEST_TAG}"
+    
+    - echo "Backend test image: ${BACKEND_TEST_TAG}"
+    - echo "Frontend test image: ${FRONTEND_TEST_TAG}"
+  only:
+    - main
+  allow_failure: false
 # # pylint:
 # #   stage: lint
 # #   image: python:3.12
