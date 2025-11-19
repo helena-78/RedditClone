@@ -1,6 +1,9 @@
 # Backend Dockerfile for Django REST API
 FROM python:3.12-slim
 
+ARG SECRET_KEY
+ENV SECRET_KEY=${SECRET_KEY}
+
 # Set environment variables
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \

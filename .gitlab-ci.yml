@@ -150,8 +150,8 @@ backend-container:
   before_script:
     - buildah login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
   script:
-    # Build the backend container
-    - buildah bud -f backend/Dockerfile -t $IMAGE_TAG -t $IMAGE_LATEST ./backend
+    # Build the backend container with SECRET_KEY as build arg
+    - buildah bud -f backend/Dockerfile --build-arg SECRET_KEY=$DJANGO_SECRET_KEY -t $IMAGE_TAG -t $IMAGE_LATEST ./backend
     # Push both tags
     - buildah push $IMAGE_TAG
     - buildah push $IMAGE_LATEST
