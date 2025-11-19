@@ -150,8 +150,8 @@ backend-container:
   before_script:
     - buildah login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
   script:
-    # Build the backend container
-    - buildah bud -f backend/Dockerfile -t $IMAGE_TAG -t $IMAGE_LATEST ./backend
+    # Build the backend container with SECRET_KEY as build arg
+    - buildah bud -f backend/Dockerfile --build-arg SECRET_KEY=$DJANGO_SECRET_KEY -t $IMAGE_TAG -t $IMAGE_LATEST ./backend
     # Push both tags
     - buildah push $IMAGE_TAG
     - buildah push $IMAGE_LATEST
@@ -236,26 +236,18 @@ include:
 #     - main
 deploy_to_k8s:
   stage: deploy
-  image: bitnami/kubectl:latest
+  image: alpine:3.19
   before_script:
-    - export KUBECONFIG=$KUBECONFIG_CONTENT
-    - kubectl config use-context user@kubernetes-cicd-serviceaccount
-    - kubectl version --client
-    - kubectl cluster-info
-  script:
-    - |
-      sed -i 's|image: .*/backend:.*|image: ${CI_REGISTRY_IMAGE}/backend:${CI_COMMIT_SHORT_SHA}|' k8s/backend-deployment.yaml
-      sed -i 's|image: .*/frontend:.*|image: ${CI_REGISTRY_IMAGE}/frontend:${CI_COMMIT_SHORT_SHA}|' k8s/frontend-deployment.yaml
+    - apk add --no-cache bash kubectl
+  script: |
+    sed -i "s|image: .*/backend:.*|image: $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHORT_SHA|" k8s/backend-deployment.yaml
+    sed -i "s|image: .*/frontend:.*|image: $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHORT_SHA|" k8s/frontend-deployment.yaml
 
-      kubectl apply -f k8s/ --namespace="$KUBE_NAMESPACE"
-      kubectl rollout status deployment/backend --namespace="$KUBE_NAMESPACE" --timeout=5m
-      kubectl rollout status deployment/frontend --namespace="$KUBE_NAMESPACE" --timeout=5m
+    kubectl config set-cluster k8s --server="$KUBE_URL" --insecure-skip-tls-verify=true
+    kubectl config set-credentials gitlab --token="$KUBE_TOKEN"
+    kubectl config set-context default --cluster=k8s --user=gitlab --namespace=$KUBE_NAMESPACE
+    kubectl config use-context default
 
-      kubectl get pods --namespace="$KUBE_NAMESPACE"
-      kubectl get services --namespace="$KUBE_NAMESPACE"
+    kubectl apply -f k8s/
   only:
     - main
-  environment:
-    name: production
-    kubernetes:
-      namespace: $KUBE_NAMESPACE
