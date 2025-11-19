@@ -265,7 +265,6 @@ deploy_to_k8s:
     - export KUBECONFIG=$KUBECONFIG_CONTENT
     - kubectl config use-context user@kubernetes-cicd-serviceaccount
     - kubectl version --client
-    - kubectl cluster-info
   script: |
     sed -i "s|image: .*/backend:.*|image: $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHORT_SHA|" k8s/backend-deployment.yaml
     sed -i "s|image: .*/frontend:.*|image: $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHORT_SHA|" k8s/frontend-deployment.yaml
