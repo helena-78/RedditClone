@@ -141,6 +141,10 @@ mnesia/
 rabbitmq/
 rabbitmq-data/
 
+# k8s
+k8s/configmap.yaml
+k8s/secret.yaml
+
 # ActiveMQ
 activemq-data/
 
