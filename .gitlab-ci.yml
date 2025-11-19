@@ -330,8 +330,9 @@ deploy-to-k8s:
   script:
     # Update deployment files with new SHA-tagged images
     - echo "Updating Kubernetes manifests with new image tags..."
-    - sed -i "s|image:.*backend-new:.*|image: $CI_REGISTRY_IMAGE/backend-new:$CI_COMMIT_SHORT_SHA|" k8s/backend-deployment.yaml
-    - sed -i "s|image:.*frontend-new:.*|image: $CI_REGISTRY_IMAGE/frontend-new:$CI_COMMIT_SHORT_SHA|" k8s/frontend-deployment.yaml
+    - |
+      sed -i "s|image:.*backend-new:.*|image: $CI_REGISTRY_IMAGE/backend-new:$CI_COMMIT_SHORT_SHA|" k8s/backend-deployment.yaml
+      sed -i "s|image:.*frontend-new:.*|image: $CI_REGISTRY_IMAGE/frontend-new:$CI_COMMIT_SHORT_SHA|" k8s/frontend-deployment.yaml
     
     # Apply updated deployments
     - echo "Applying updated deployments to Kubernetes..."
@@ -342,25 +343,6 @@ deploy-to-k8s:
     - echo "Waiting for deployments to complete..."
     - kubectl rollout status deployment/backend-deployment -n django-startup-staging --timeout=5m
     - kubectl rollout status deployment/djst-frontend-deployment -n django-startup-staging --timeout=5m
-    
-    # Display deployment status
-    - echo "=== Deployment Complete! ==="
-    - echo ""
-    - echo "Deployed images:"
-    - echo "  Backend: $CI_REGISTRY_IMAGE/backend-new:$CI_COMMIT_SHORT_SHA"
-    - echo "  Frontend: $CI_REGISTRY_IMAGE/frontend-new:$CI_COMMIT_SHORT_SHA"
-    - echo ""
-    - echo "Backend pods:"
-    - kubectl get pods -n django-startup-staging -l app=backend
-    - echo ""
-    - echo "Frontend pods:"
-    - kubectl get pods -n django-startup-staging -l app=djst-frontend
-    - echo ""
-    - echo "All pods:"
-    - kubectl get pods -n django-startup-staging
-    - echo ""
-    - echo "Services:"
-    - kubectl get services -n django-startup-staging
   only:
     - main
   environment:
