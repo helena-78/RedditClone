@@ -17,7 +17,7 @@ check-k8s-permissions:
   image: bitnami/kubectl:latest
   stage: test
   before_script:
-  - echo "$KUBECONFIG_CONTENT" > kubeconfig
+  - echo "$KUBECONFIG_CONTENT" | sed 's/\\n/\n/g' > kubeconfig
   - export KUBECONFIG=$PWD/kubeconfig
   script:
     - kubectl config view
