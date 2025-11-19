@@ -265,6 +265,14 @@ deploy_to_k8s:
     - export KUBECONFIG=$KUBECONFIG_CONTENT
     - kubectl config use-context user@kubernetes-cicd-serviceaccount
     - kubectl version --client
+
+    - |
+      kubectl create secret docker-registry gitlab-registry-secret \
+        --docker-server=$CI_REGISTRY \
+        --docker-username=$CI_DEPLOY_USER \
+        --docker-password=$CI_DEPLOY_PASSWORD \
+        --namespace=$KUBE_NAMESPACE \
+        --dry-run=client -o yaml | kubectl apply -f -
   script: |
     sed -i "s|image: .*/backend:.*|image: $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHORT_SHA|" k8s/backend-deployment.yaml
     sed -i "s|image: .*/frontend:.*|image: $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHORT_SHA|" k8s/frontend-deployment.yaml
