@@ -36,7 +36,7 @@ deploy-k8s-only:
     # Wait for rollout to complete (to replace old pods properly)
     - echo "Waiting for rollout to complete..."
     - kubectl rollout status deployment/backend-deployment -n django-startup-staging --timeout=5m
-    - kubectl rollout status deployment/djst-frontend-deployment -n django-startup-staging --timeout=5m
+    # - kubectl rollout status deployment/djst-frontend-deployment -n django-startup-staging --timeout=5m
     
     - echo "Deployment status:"
     - kubectl get pods -n django-startup-staging
