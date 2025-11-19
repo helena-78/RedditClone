@@ -12,11 +12,13 @@ spec:
   template:
     metadata:
       labels:
-        app: backend
+        app: backend   
     spec:
+      securityContext:
+        fsGroup: 1000 
       initContainers:
         - name: django-migrate
-          image: registry.hpc.ut.ee/django-startup/backend:latest
+          image: registry.gitlab.cs.ut.ee/devops/teams/django-startup/successful-project/backend-new:latest
           command: ["python", "manage.py", "migrate"]
           envFrom:
             - configMapRef:
@@ -25,7 +27,7 @@ spec:
                 name: backend-secret
       containers:
         - name: backend
-          image: registry.hpc.ut.ee/django-startup/backend:latest
+          image: registry.gitlab.cs.ut.ee/devops/teams/django-startup/successful-project/backend-new:latest
           ports:
             - containerPort: 8000
           envFrom:
@@ -33,12 +35,10 @@ spec:
                 name: backend-config
             - secretRef:
                 name: backend-secret
-          volumeMounts:
-            - name: media-storage
-              mountPath: /app/media
       volumes:
-        - name: media-storage
-          emptyDir: {}
+        - name: media-volume
+          persistentVolumeClaim:
+            claimName: backend-media-pvc
       imagePullSecrets:
         - name: gitlab-registry-secret
 ---
