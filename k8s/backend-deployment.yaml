@@ -57,7 +57,7 @@ spec:
             initialDelaySeconds: 5
             periodSeconds: 5
       volumes:
-        - name: media-volume
+        - name: media-storage
           persistentVolumeClaim:
             claimName: backend-media-pvc
       imagePullSecrets:
