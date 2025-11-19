@@ -1,5 +1,5 @@
 # Stage 1: Builder
-FROM node:18-alpine AS builder
+FROM ghcr.io/library/node:18-alpine AS builder
 WORKDIR /app
 
 # Copy package files
@@ -15,7 +15,7 @@ COPY . .
 RUN npm run build
 
 # Stage 2: Runner
-FROM node:18-alpine AS runner
+FROM ghcr.io/library/node:18-alpine AS runner
 WORKDIR /app
 
 ENV NODE_ENV=production
