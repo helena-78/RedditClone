@@ -8,40 +8,73 @@
 stages:
   # - lint
   # - format
-  - test
+  # - test
   # - build
-  # - container
+  - container
   - deploy
 
-check-k8s-permissions:
-  image: bitnami/kubectl:latest
-  stage: test
-  before_script:
-    - export KUBECONFIG="$KUBECONFIG_CONTENT"
-  script:
-    - kubectl get pods -n django-startup-staging
-    - kubectl auth can-i create pods -n django-startup-staging
+# Container and k8s connection health checks
 
-deploy-k8s-only:
-  stage: deploy
-  image: bitnami/kubectl:latest
-  before_script:
-    - export KUBECONFIG="$KUBECONFIG_CONTENT"
-    - kubectl config use-context user@kubernetes-cicd-serviceaccount
-  script:
-    - echo "Applying Kubernetes manifests without building new containers..."
-    - kubectl apply -f k8s/backend-deployment.yaml -n django-startup-staging
-    - kubectl apply -f k8s/frontend-deployment.yaml -n django-startup-staging
-    - kubectl get pods -n django-startup-staging
-    - kubectl get services -n django-startup-staging
-  only:
-    - main
-  when: manual  # Manual trigger to avoid accidental deploys
-  environment:
-    name: staging-k8s-only
-    kubernetes:
-      namespace: django-startup-staging
+# check-k8s-permissions:
+#   image: bitnami/kubectl:latest
+#   stage: test
+#   before_script:
+#     - export KUBECONFIG="$KUBECONFIG_CONTENT"
+#   script:
+#     - kubectl get pods -n django-startup-staging
+#     - kubectl auth can-i create pods -n django-startup-staging
 
+# deploy-k8s-only:
+#   stage: deploy
+#   image: bitnami/kubectl:latest
+#   before_script:
+#     - export KUBECONFIG="$KUBECONFIG_CONTENT"
+#     - kubectl config use-context user@kubernetes-cicd-serviceaccount
+#   script:
+#     - echo "Applying Kubernetes manifests without building new containers..."
+#     - kubectl apply -f k8s/backend-deployment.yaml -n django-startup-staging
+#     - kubectl apply -f k8s/frontend-deployment.yaml -n django-startup-staging
+    
+#     # Wait for rollout to complete (this will replace old pods properly)
+#     - echo "Waiting for rollout to complete..."
+#     - kubectl rollout status deployment/backend-deployment -n django-startup-staging --timeout=5m
+#     - kubectl rollout status deployment/djst-frontend-deployment -n django-startup-staging --timeout=5m
+#   only:
+#     - main
+#   when: manual  # Manual trigger to avoid accidental deploys
+#   environment:
+#     name: staging-k8s-only
+#     kubernetes:
+#       namespace: django-startup-staging
+
+# test-container-build:
+#   stage: build
+#   image:
+#     name: quay.io/buildah/stable:latest
+#     entrypoint: [""]
+#   variables:
+#     STORAGE_DRIVER: vfs
+#     # Use test tags to avoid overwriting production images
+#     BACKEND_TEST_TAG: $CI_REGISTRY_IMAGE/backend-new:test-$CI_COMMIT_SHORT_SHA
+#     FRONTEND_TEST_TAG: $CI_REGISTRY_IMAGE/frontend-new:test-$CI_COMMIT_SHORT_SHA
+#   before_script:
+#     - buildah login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+#   script:
+#     - echo "Building backend container for testing..."
+#     - |
+#       buildah bud \
+#         -f backend/Dockerfile \
+#         --build-arg SECRET_KEY="${DJANGO_SECRET_KEY}" \
+#         -t "${BACKEND_TEST_TAG}" \
+#         ./backend
+#     - buildah push "${BACKEND_TEST_TAG}"
+    
+#     - echo "Building frontend container for testing..."
+#     - buildah bud -f frontend/Dockerfile -t "${FRONTEND_TEST_TAG}" ./frontend
+#     - buildah push "${FRONTEND_TEST_TAG}"
+#   only:
+#     - main
+#   allow_failure: false
 # # pylint:
 # #   stage: lint
 # #   image: python:3.12
@@ -167,54 +200,53 @@ deploy-k8s-only:
 # #     - Kirill_branch
 
 # # ---------- Container Build & Push ----------
-# backend-container:
-#   stage: container
-#   image:
-#     name: quay.io/buildah/stable:latest
-#     entrypoint: [ "" ]
-#   variables:
-#     IMAGE_TAG: $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHORT_SHA
-#     IMAGE_LATEST: $CI_REGISTRY_IMAGE/backend:latest
-#     STORAGE_DRIVER: vfs
-#   before_script:
-#     - buildah login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
-#   script:
-#   - |
-#     buildah bud \
-#       -f backend/Dockerfile \
-#       --build-arg SECRET_KEY="${DJANGO_SECRET_KEY}" \
-#       -t "${IMAGE_TAG}" \
-#       -t "${IMAGE_LATEST}" \
-#       ./backend
+backend-container:
+  stage: container
+  image:
+    name: quay.io/buildah/stable:latest
+    entrypoint: [""]
+  variables:
+    IMAGE_TAG: $CI_REGISTRY_IMAGE/backend-new:$CI_COMMIT_SHORT_SHA
+    IMAGE_LATEST: $CI_REGISTRY_IMAGE/backend-new:latest
+    STORAGE_DRIVER: vfs
+  before_script:
+    - buildah login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+  script:
+    - |
+      buildah bud \
+        -f backend/Dockerfile \
+        --build-arg SECRET_KEY="${DJANGO_SECRET_KEY}" \
+        -t "${IMAGE_TAG}" \
+        -t "${IMAGE_LATEST}" \
+        ./backend
+    - buildah push "${IMAGE_TAG}"
+    - buildah push "${IMAGE_LATEST}"
+    - echo "✓ Backend images pushed:"
+    - echo "  - ${IMAGE_TAG}"
+    - echo "  - ${IMAGE_LATEST}"
+  only:
+    - main
 
-#   - buildah push "${IMAGE_TAG}"
-#   - buildah push "${IMAGE_LATEST}"
-#   only:
-#     - main
-#     - Kirill_branch
-#     - Katya_Branch
-
-# frontend-container:
-#   stage: container
-#   image:
-#     name: quay.io/buildah/stable:latest
-#     entrypoint: [ "" ]
-#   variables:
-#     IMAGE_TAG: $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHORT_SHA
-#     IMAGE_LATEST: $CI_REGISTRY_IMAGE/frontend:latest
-#     STORAGE_DRIVER: vfs
-#   before_script:
-#     - buildah login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
-#   script:
-#     # Build the frontend container
-#     - buildah bud -f frontend/Dockerfile -t $IMAGE_TAG -t $IMAGE_LATEST ./frontend
-#     # Push both tags
-#     - buildah push $IMAGE_TAG
-#     - buildah push $IMAGE_LATEST
-#   only:
-#     - main
-#     - Kirill_branch
-#     - Katya_Branch
+frontend-container:
+  stage: container
+  image:
+    name: quay.io/buildah/stable:latest
+    entrypoint: [""]
+  variables:
+    IMAGE_TAG: $CI_REGISTRY_IMAGE/frontend-new:$CI_COMMIT_SHORT_SHA
+    IMAGE_LATEST: $CI_REGISTRY_IMAGE/frontend-new:latest
+    STORAGE_DRIVER: vfs
+  before_script:
+    - buildah login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+  script:
+    - buildah bud -f frontend/Dockerfile -t $IMAGE_TAG -t $IMAGE_LATEST ./frontend
+    - buildah push $IMAGE_TAG
+    - buildah push $IMAGE_LATEST
+    - echo "✓ Frontend images pushed:"
+    - echo "  - ${IMAGE_TAG}"
+    - echo "  - ${IMAGE_LATEST}"
+  only:
+    - main
 
 # # ---------- Secret Detection ----------
 # # include:
@@ -286,27 +318,32 @@ deploy-k8s-only:
 # #   only:
 # #     - main
 
-# deploy_to_k8s:
-#   stage: deploy
-#   image: public.ecr.aws/bitnami/kubectl:latest
-#   before_script:
-#     # Set up kubeconfig from the file variable
-#     - export KUBECONFIG=$KUBECONFIG_CONTENT
-#     - kubectl config use-context user@kubernetes-cicd-serviceaccount
-#     - kubectl version --client
-
-#   script: |
-#     sed -i "s|image: .*/backend:.*|image: $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHORT_SHA|" k8s/backend-deployment.yaml
-#     sed -i "s|image: .*/frontend:.*|image: $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHORT_SHA|" k8s/frontend-deployment.yaml
-
-#     kubectl apply -f k8s/ --namespace=$KUBE_NAMESPACE
-#     kubectl rollout status deployment/backend-deployment --namespace=$KUBE_NAMESPACE --timeout=5m
-#     kubectl rollout status deployment/djst-frontend-deployment --namespace=$KUBE_NAMESPACE --timeout=5m
-#     kubectl get pods --namespace=$KUBE_NAMESPACE
-#     kubectl get services --namespace=$KUBE_NAMESPACE
-#   only:
-#     - main
-#   environment:
-#     name: production
-#     kubernetes:
-#       namespace: $KUBE_NAMESPACE
+deploy-to-k8s:
+  stage: deploy
+  image: bitnami/kubectl:latest
+  dependencies:
+    - backend-container
+    - frontend-container
+  before_script:
+    - export KUBECONFIG="$KUBECONFIG_CONTENT"
+    - kubectl config use-context user@kubernetes-cicd-serviceaccount
+  script:
+    - echo "Deploying to Kubernetes with :latest images..."
+    - kubectl apply -f k8s/backend-deployment.yaml -n django-startup-staging
+    - kubectl apply -f k8s/frontend-deployment.yaml -n django-startup-staging
+    
+    # Force restart to pull the new :latest images
+    - echo "Restarting deployments to pull new images..."
+    - kubectl rollout restart deployment/backend-deployment -n django-startup-staging
+    - kubectl rollout restart deployment/djst-frontend-deployment -n django-startup-staging
+    
+    # Wait for rollout to complete
+    - echo "Waiting for deployments to complete..."
+    - kubectl rollout status deployment/backend-deployment -n django-startup-staging --timeout=5m
+    - kubectl rollout status deployment/djst-frontend-deployment -n django-startup-staging --timeout=5m
+  only:
+    - main
+  environment:
+    name: staging
+    kubernetes:
+      namespace: django-startup-staging
