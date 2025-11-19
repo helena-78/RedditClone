@@ -221,7 +221,7 @@ backend-container:
         ./backend
     - buildah push "${IMAGE_TAG}"
     - buildah push "${IMAGE_LATEST}"
-    - echo "Backend images pushed:"
+    - echo "✓ Backend images pushed:"
     - echo "  - ${IMAGE_TAG}"
     - echo "  - ${IMAGE_LATEST}"
   only:
@@ -242,7 +242,7 @@ frontend-container:
     - buildah bud -f frontend/Dockerfile -t $IMAGE_TAG -t $IMAGE_LATEST ./frontend
     - buildah push $IMAGE_TAG
     - buildah push $IMAGE_LATEST
-    - echo "Frontend images pushed:"
+    - echo "✓ Frontend images pushed:"
     - echo "  - ${IMAGE_TAG}"
     - echo "  - ${IMAGE_LATEST}"
   only:
@@ -328,16 +328,14 @@ deploy-to-k8s:
     - export KUBECONFIG="$KUBECONFIG_CONTENT"
     - kubectl config use-context user@kubernetes-cicd-serviceaccount
   script:
-    # Update deployment files with new SHA-tagged images
-    - echo "Updating Kubernetes manifests with new image tags..."
-    - |
-      sed -i "s|image:.*backend-new:.*|image: $CI_REGISTRY_IMAGE/backend-new:$CI_COMMIT_SHORT_SHA|" k8s/backend-deployment.yaml
-      sed -i "s|image:.*frontend-new:.*|image: $CI_REGISTRY_IMAGE/frontend-new:$CI_COMMIT_SHORT_SHA|" k8s/frontend-deployment.yaml
-    
-    # Apply updated deployments
-    - echo "Applying updated deployments to Kubernetes..."
+    - echo "Deploying to Kubernetes with :latest images..."
     - kubectl apply -f k8s/backend-deployment.yaml -n django-startup-staging
     - kubectl apply -f k8s/frontend-deployment.yaml -n django-startup-staging
+    
+    # Force restart to pull the new :latest images
+    - echo "Restarting deployments to pull new images..."
+    - kubectl rollout restart deployment/backend-deployment -n django-startup-staging
+    - kubectl rollout restart deployment/djst-frontend-deployment -n django-startup-staging
     
     # Wait for rollout to complete
     - echo "Waiting for deployments to complete..."
