@@ -1,6 +1,6 @@
 # Backend Dockerfile for Django REST API
 # FROM python:3.12-slim
-FROM mcr.microsoft.com/devcontainers/python:3.12
+FROM public.ecr.aws/docker/library/python:3.12-slim
 
 ARG SECRET_KEY
 ENV DJANGO_SECRET_KEY=${SECRET_KEY}
