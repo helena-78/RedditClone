@@ -270,8 +270,8 @@ deploy_to_k8s:
     sed -i "s|image: .*/frontend:.*|image: $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHORT_SHA|" k8s/frontend-deployment.yaml
 
     kubectl apply -f k8s/ --namespace=$KUBE_NAMESPACE
-    kubectl rollout status deployment/backend --namespace=$KUBE_NAMESPACE --timeout=5m
-    kubectl rollout status deployment/frontend --namespace=$KUBE_NAMESPACE --timeout=5m
+    kubectl rollout status deployment/backend-deployment --namespace=$KUBE_NAMESPACE --timeout=5m
+    kubectl rollout status deployment/djst-frontend-deployment --namespace=$KUBE_NAMESPACE --timeout=5m
     kubectl get pods --namespace=$KUBE_NAMESPACE
     kubectl get services --namespace=$KUBE_NAMESPACE
   only:
