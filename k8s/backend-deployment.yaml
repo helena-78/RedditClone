@@ -36,6 +36,24 @@ spec:
           volumeMounts:
             - name: media-storage
               mountPath: /app/media
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8000
+              httpHeaders:
+                - name: Host
+                  value: djst-project.kubernetes.devops.cs.ut.ee
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 8000
+              httpHeaders:
+                - name: Host
+                  value: djst-project.kubernetes.devops.cs.ut.ee
+            initialDelaySeconds: 5
+            periodSeconds: 5
       volumes:
         - name: media-storage
           emptyDir: {}

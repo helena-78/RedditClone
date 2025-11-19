@@ -25,7 +25,7 @@ RUN apt-get update && apt-get install -y \
 COPY requirements.txt .
 RUN pip install --upgrade pip && \
     pip install -r requirements.txt && \
-    pip install gunicorn daphne channels channels-redis
+    pip install gunicorn daphne channels channels-redis prometheus_client
 
 # Copy project files
 COPY . .
