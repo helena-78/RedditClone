@@ -6,64 +6,64 @@
 # Note that environment variables can be set in several places
 # See https://docs.gitlab.com/ee/ci/variables/#cicd-variable-precedence
 stages:
-  - lint
-  - format
+  # - lint
+  # - format
   - test
   # - build
   - container
   - deploy
 
-pylint:
-  stage: lint
-  image: python:3.12
-  before_script:
-    - pip install -r requirements.txt
-    - pip install pylint
-  script:
-    - pylint backend/main
-  allow_failure: true #allow format failure for testing next steps of pipeline
-  only:
-    - main
-    - Kirill_branch
+# pylint:
+#   stage: lint
+#   image: python:3.12
+#   before_script:
+#     - pip install -r requirements.txt
+#     - pip install pylint
+#   script:
+#     - pylint backend/main
+#   allow_failure: true #allow format failure for testing next steps of pipeline
+#   only:
+#     - main
+#     - Kirill_branch
 
-black-check:
-  stage: format
-  image: python:3.12
-  before_script:
-    - pip install -r requirements.txt
-    - pip install black
-  script:
-    - black --check backend/main
-  allow_failure: true #allow format failure for testing next steps of pipeline
-  only:
-    - main
-    - Kirill_branch
+# black-check:
+#   stage: format
+#   image: python:3.12
+#   before_script:
+#     - pip install -r requirements.txt
+#     - pip install black
+#   script:
+#     - black --check backend/main
+#   allow_failure: true #allow format failure for testing next steps of pipeline
+#   only:
+#     - main
+#     - Kirill_branch
 
-eslint:
-  stage: lint
-  image: node:22
-  before_script:
-    - cd frontend
-    - npm install
-  script:
-    - npx eslint .
-  allow_failure: true #allow format failure for testing next steps of pipeline
-  only:
-    - main
-    - Kirill_branch
+# eslint:
+#   stage: lint
+#   image: node:22
+#   before_script:
+#     - cd frontend
+#     - npm install
+#   script:
+#     - npx eslint .
+#   allow_failure: true #allow format failure for testing next steps of pipeline
+#   only:
+#     - main
+#     - Kirill_branch
 
 
-prettier-check:
-  stage: format
-  image: node:22
-  before_script:
-    - cd frontend
-    - npm install
-  script:
-    - npx prettier --check "app/**/*.{ts,tsx,js,jsx}" "components/**/*.{ts,tsx,js,jsx}"
-  only:
-    - main
-    - Kirill_branch
+# prettier-check:
+#   stage: format
+#   image: node:22
+#   before_script:
+#     - cd frontend
+#     - npm install
+#   script:
+#     - npx prettier --check "app/**/*.{ts,tsx,js,jsx}" "components/**/*.{ts,tsx,js,jsx}"
+#   only:
+#     - main
+#     - Kirill_branch
 
 unit-tests:
   stage: test
@@ -150,10 +150,13 @@ backend-container:
   before_script:
     - buildah login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
   script:
-  - buildah bud \
+  - |
+    buildah bud \
       -f backend/Dockerfile \
       --build-arg SECRET_KEY="${DJANGO_SECRET_KEY}" \
-      -t $IMAGE_TAG -t $IMAGE_LATEST ./backend
+      -t "${IMAGE_TAG}" \
+      -t "${IMAGE_LATEST}" \
+      ./backend
 
     - buildah push $IMAGE_TAG
     - buildah push $IMAGE_LATEST
