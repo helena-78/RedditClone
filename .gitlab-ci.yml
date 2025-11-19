@@ -259,7 +259,7 @@ frontend-container:
 
 deploy_to_k8s:
   stage: deploy
-  image: bitnami/kubectl:latest
+  image: public.ecr.aws/bitnami/kubectl:latest
   before_script:
     # Set up kubeconfig from the file variable
     - export KUBECONFIG=$KUBECONFIG_CONTENT
