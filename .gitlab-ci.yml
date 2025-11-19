@@ -1,163 +1,101 @@
-# # You can override the included template(s) by including variable overrides
-# # SAST customization: https://docs.gitlab.com/ee/user/application_security/sast/#customizing-the-sast-settings
-# # Secret Detection customization: https://docs.gitlab.com/user/application_security/secret_detection/pipeline/configure
-# # Dependency Scanning customization: https://docs.gitlab.com/ee/user/application_security/dependency_scanning/#customizing-the-dependency-scanning-settings
-# # Container Scanning customization: https://docs.gitlab.com/ee/user/application_security/container_scanning/#customizing-the-container-scanning-settings
-# # Note that environment variables can be set in several places
-# # See https://docs.gitlab.com/ee/ci/variables/#cicd-variable-precedence
+# You can override the included template(s) by including variable overrides
+# SAST customization: https://docs.gitlab.com/ee/user/application_security/sast/#customizing-the-sast-settings
+# Secret Detection customization: https://docs.gitlab.com/user/application_security/secret_detection/pipeline/configure
+# Dependency Scanning customization: https://docs.gitlab.com/ee/user/application_security/dependency_scanning/#customizing-the-dependency-scanning-settings
+# Container Scanning customization: https://docs.gitlab.com/ee/user/application_security/container_scanning/#customizing-the-container-scanning-settings
+# Note that environment variables can be set in several places
+# See https://docs.gitlab.com/ee/ci/variables/#cicd-variable-precedence
 stages:
-  # - lint
-  # - format
-  # - test
+  - lint
+  - format
+  - test
   # - build
   - container
   - deploy
 
-# Container and k8s connection health checks
+pylint:
+  stage: lint
+  image: python:3.12
+  before_script:
+    - pip install -r requirements.txt
+    - pip install pylint
+  script:
+    - pylint backend/main
+  allow_failure: true #allow format failure for testing next steps of pipeline
+  only:
+    - main
+    - Kirill_branch
 
-# check-k8s-permissions:
-#   image: bitnami/kubectl:latest
-#   stage: test
-#   before_script:
-#     - export KUBECONFIG="$KUBECONFIG_CONTENT"
-#   script:
-#     - kubectl get pods -n django-startup-staging
-#     - kubectl auth can-i create pods -n django-startup-staging
+black-check:
+  stage: format
+  image: python:3.12
+  before_script:
+    - pip install -r requirements.txt
+    - pip install black
+  script:
+    - black --check backend/main
+  allow_failure: true #allow format failure for testing next steps of pipeline
+  only:
+    - main
+    - Kirill_branch
 
-# deploy-k8s-only:
-#   stage: deploy
-#   image: bitnami/kubectl:latest
-#   before_script:
-#     - export KUBECONFIG="$KUBECONFIG_CONTENT"
-#     - kubectl config use-context user@kubernetes-cicd-serviceaccount
-#   script:
-#     - echo "Applying Kubernetes manifests without building new containers..."
-#     - kubectl apply -f k8s/backend-deployment.yaml -n django-startup-staging
-#     - kubectl apply -f k8s/frontend-deployment.yaml -n django-startup-staging
-    
-#     # Wait for rollout to complete (this will replace old pods properly)
-#     - echo "Waiting for rollout to complete..."
-#     - kubectl rollout status deployment/backend-deployment -n django-startup-staging --timeout=5m
-#     - kubectl rollout status deployment/djst-frontend-deployment -n django-startup-staging --timeout=5m
-#   only:
-#     - main
-#   when: manual  # Manual trigger to avoid accidental deploys
-#   environment:
-#     name: staging-k8s-only
-#     kubernetes:
-#       namespace: django-startup-staging
-
-# test-container-build:
-#   stage: build
-#   image:
-#     name: quay.io/buildah/stable:latest
-#     entrypoint: [""]
-#   variables:
-#     STORAGE_DRIVER: vfs
-#     # Use test tags to avoid overwriting production images
-#     BACKEND_TEST_TAG: $CI_REGISTRY_IMAGE/backend-new:test-$CI_COMMIT_SHORT_SHA
-#     FRONTEND_TEST_TAG: $CI_REGISTRY_IMAGE/frontend-new:test-$CI_COMMIT_SHORT_SHA
-#   before_script:
-#     - buildah login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
-#   script:
-#     - echo "Building backend container for testing..."
-#     - |
-#       buildah bud \
-#         -f backend/Dockerfile \
-#         --build-arg SECRET_KEY="${DJANGO_SECRET_KEY}" \
-#         -t "${BACKEND_TEST_TAG}" \
-#         ./backend
-#     - buildah push "${BACKEND_TEST_TAG}"
-    
-#     - echo "Building frontend container for testing..."
-#     - buildah bud -f frontend/Dockerfile -t "${FRONTEND_TEST_TAG}" ./frontend
-#     - buildah push "${FRONTEND_TEST_TAG}"
-#   only:
-#     - main
-#   allow_failure: false
-# # pylint:
-# #   stage: lint
-# #   image: python:3.12
-# #   before_script:
-# #     - pip install -r requirements.txt
-# #     - pip install pylint
-# #   script:
-# #     - pylint backend/main
-# #   allow_failure: true #allow format failure for testing next steps of pipeline
-# #   only:
-# #     - main
-# #     - Kirill_branch
-
-# # black-check:
-# #   stage: format
-# #   image: python:3.12
-# #   before_script:
-# #     - pip install -r requirements.txt
-# #     - pip install black
-# #   script:
-# #     - black --check backend/main
-# #   allow_failure: true #allow format failure for testing next steps of pipeline
-# #   only:
-# #     - main
-# #     - Kirill_branch
-
-# # eslint:
-# #   stage: lint
-# #   image: node:22
-# #   before_script:
-# #     - cd frontend
-# #     - npm install
-# #   script:
-# #     - npx eslint .
-# #   allow_failure: true #allow format failure for testing next steps of pipeline
-# #   only:
-# #     - main
-# #     - Kirill_branch
+eslint:
+  stage: lint
+  image: node:22
+  before_script:
+    - cd frontend
+    - npm install
+  script:
+    - npx eslint .
+  allow_failure: true #allow format failure for testing next steps of pipeline
+  only:
+    - main
+    - Kirill_branch
 
 
-# # prettier-check:
-# #   stage: format
-# #   image: node:22
-# #   before_script:
-# #     - cd frontend
-# #     - npm install
-# #   script:
-# #     - npx prettier --check "app/**/*.{ts,tsx,js,jsx}" "components/**/*.{ts,tsx,js,jsx}"
-# #   only:
-# #     - main
-# #     - Kirill_branch
+prettier-check:
+  stage: format
+  image: node:22
+  before_script:
+    - cd frontend
+    - npm install
+  script:
+    - npx prettier --check "app/**/*.{ts,tsx,js,jsx}" "components/**/*.{ts,tsx,js,jsx}"
+  only:
+    - main
+    - Kirill_branch
 
-# # unit-tests:
-# #   stage: test
-# #   image: python:3.12
-# #   services:
-# #     - postgres:15
-# #   variables:
-# #     POSTGRES_DB: test_db
-# #     POSTGRES_USER: postgres
-# #     POSTGRES_PASSWORD: $POSTGRES_PASSWORD_SECRET
-# #     POSTGRES_HOST_AUTH_METHOD: trust
-# #     DATABASE_URL: "postgresql://postgres:postgres@postgres:5432/test_db"
-# #   before_script:
-# #     - pip install -r requirements.txt
-# #     - cd backend
-# #   script:
-# #     - coverage run --source='main' manage.py test
-# #     - coverage report
-# #     - coverage xml -o coverage.xml
-# #   coverage: '/TOTAL.*? ([0-9]{1,3})%/'
-# #   artifacts:
-# #     reports:
-# #       coverage_report:
-# #         coverage_format: cobertura
-# #         path: backend/coverage.xml
-# #     paths:
-# #       - backend/coverage.xml
-# #   allow_failure: true
-# #   only:
-# #     - main
-# #     - Kirill_branch
-# #     - merge_requests
+unit-tests:
+  stage: test
+  image: python:3.12
+  services:
+    - postgres:15
+  variables:
+    POSTGRES_DB: test_db
+    POSTGRES_USER: postgres
+    POSTGRES_PASSWORD: $POSTGRES_PASSWORD_SECRET
+    POSTGRES_HOST_AUTH_METHOD: trust
+    DATABASE_URL: "postgresql://postgres:postgres@postgres:5432/test_db"
+  before_script:
+    - pip install -r requirements.txt
+    - cd backend
+  script:
+    - coverage run --source='main' manage.py test
+    - coverage report
+    - coverage xml -o coverage.xml
+  coverage: '/TOTAL.*? ([0-9]{1,3})%/'
+  artifacts:
+    reports:
+      coverage_report:
+        coverage_format: cobertura
+        path: backend/coverage.xml
+    paths:
+      - backend/coverage.xml
+  allow_failure: true
+  only:
+    - main
+    - Kirill_branch
+    - merge_requests
 
 # # ---------- Build ----------
 # # backend-build:
@@ -248,9 +186,9 @@ frontend-container:
   only:
     - main
 
-# # ---------- Secret Detection ----------
-# # include:
-# #   - template: Security/Secret-Detection.gitlab-ci.yml
+# ---------- Secret Detection ----------
+include:
+  - template: Security/Secret-Detection.gitlab-ci.yml
 
 # # deploy_to_vm:
 # #   stage: deploy
@@ -300,23 +238,6 @@ frontend-container:
 # #       ENDSSH
 # #   only:
 # #     - main
-# # deploy_to_k8s:
-# #   stage: deploy
-# #   image: alpine:3.19
-# #   before_script:
-# #     - apk add --no-cache bash kubectl
-# #   script: |
-# #     sed -i "s|image: .*/backend:.*|image: $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHORT_SHA|" k8s/backend-deployment.yaml
-# #     sed -i "s|image: .*/frontend:.*|image: $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHORT_SHA|" k8s/frontend-deployment.yaml
-
-# #     kubectl config set-cluster k8s --server="$KUBE_URL" --insecure-skip-tls-verify=true
-# #     kubectl config set-credentials gitlab --token="$KUBE_TOKEN"
-# #     kubectl config set-context default --cluster=k8s --user=gitlab --namespace=$KUBE_NAMESPACE
-# #     kubectl config use-context default
-
-# #     kubectl apply -f k8s/
-# #   only:
-# #     - main
 
 deploy-to-k8s:
   stage: deploy
@@ -347,3 +268,67 @@ deploy-to-k8s:
     name: staging
     kubernetes:
       namespace: django-startup-staging
+
+
+# Container and k8s connection health checks
+
+# check-k8s-permissions:
+#   image: bitnami/kubectl:latest
+#   stage: test
+#   before_script:
+#     - export KUBECONFIG="$KUBECONFIG_CONTENT"
+#   script:
+#     - kubectl get pods -n django-startup-staging
+#     - kubectl auth can-i create pods -n django-startup-staging
+
+# deploy-k8s-only:
+#   stage: deploy
+#   image: bitnami/kubectl:latest
+#   before_script:
+#     - export KUBECONFIG="$KUBECONFIG_CONTENT"
+#     - kubectl config use-context user@kubernetes-cicd-serviceaccount
+#   script:
+#     - echo "Applying Kubernetes manifests without building new containers..."
+#     - kubectl apply -f k8s/backend-deployment.yaml -n django-startup-staging
+#     - kubectl apply -f k8s/frontend-deployment.yaml -n django-startup-staging
+    
+#     # Wait for rollout to complete (this will replace old pods properly)
+#     - echo "Waiting for rollout to complete..."
+#     - kubectl rollout status deployment/backend-deployment -n django-startup-staging --timeout=5m
+#     - kubectl rollout status deployment/djst-frontend-deployment -n django-startup-staging --timeout=5m
+#   only:
+#     - main
+#   when: manual  # Manual trigger to avoid accidental deploys
+#   environment:
+#     name: staging-k8s-only
+#     kubernetes:
+#       namespace: django-startup-staging
+
+# test-container-build:
+#   stage: build
+#   image:
+#     name: quay.io/buildah/stable:latest
+#     entrypoint: [""]
+#   variables:
+#     STORAGE_DRIVER: vfs
+#     # Use test tags to avoid overwriting production images
+#     BACKEND_TEST_TAG: $CI_REGISTRY_IMAGE/backend-new:test-$CI_COMMIT_SHORT_SHA
+#     FRONTEND_TEST_TAG: $CI_REGISTRY_IMAGE/frontend-new:test-$CI_COMMIT_SHORT_SHA
+#   before_script:
+#     - buildah login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+#   script:
+#     - echo "Building backend container for testing..."
+#     - |
+#       buildah bud \
+#         -f backend/Dockerfile \
+#         --build-arg SECRET_KEY="${DJANGO_SECRET_KEY}" \
+#         -t "${BACKEND_TEST_TAG}" \
+#         ./backend
+#     - buildah push "${BACKEND_TEST_TAG}"
+    
+#     - echo "Building frontend container for testing..."
+#     - buildah bud -f frontend/Dockerfile -t "${FRONTEND_TEST_TAG}" ./frontend
+#     - buildah push "${FRONTEND_TEST_TAG}"
+#   only:
+#     - main
+#   allow_failure: false
