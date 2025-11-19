@@ -9,7 +9,7 @@ stages:
   # - lint
   # - format
   - test
-  # - build
+  - build
   # - container
   - deploy
 
@@ -70,7 +70,6 @@ test-container-build:
     - echo "Building frontend container for testing..."
     - buildah bud -f frontend/Dockerfile -t "${FRONTEND_TEST_TAG}" ./frontend
     - buildah push "${FRONTEND_TEST_TAG}"
-    
     - echo "Backend test image: ${BACKEND_TEST_TAG}"
     - echo "Frontend test image: ${FRONTEND_TEST_TAG}"
   only:
