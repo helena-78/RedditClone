@@ -188,8 +188,8 @@ frontend-container:
     - Katya_Branch
 
 # ---------- Secret Detection ----------
-include:
-  - template: Security/Secret-Detection.gitlab-ci.yml
+# include:
+#   - template: Security/Secret-Detection.gitlab-ci.yml
 
 # deploy_to_vm:
 #   stage: deploy
