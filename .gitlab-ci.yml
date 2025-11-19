@@ -9,7 +9,7 @@ stages:
   - lint
   - format
   - test
-  - build
+  # - build
   - container
   - deploy
 
