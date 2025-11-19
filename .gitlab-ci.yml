@@ -239,20 +239,45 @@ frontend-container:
 #       ENDSSH
 #   only:
 #     - main
+# deploy_to_k8s:
+#   stage: deploy
+#   image: alpine:3.19
+#   before_script:
+#     - apk add --no-cache bash kubectl
+#   script: |
+#     sed -i "s|image: .*/backend:.*|image: $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHORT_SHA|" k8s/backend-deployment.yaml
+#     sed -i "s|image: .*/frontend:.*|image: $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHORT_SHA|" k8s/frontend-deployment.yaml
+
+#     kubectl config set-cluster k8s --server="$KUBE_URL" --insecure-skip-tls-verify=true
+#     kubectl config set-credentials gitlab --token="$KUBE_TOKEN"
+#     kubectl config set-context default --cluster=k8s --user=gitlab --namespace=$KUBE_NAMESPACE
+#     kubectl config use-context default
+
+#     kubectl apply -f k8s/
+#   only:
+#     - main
+
 deploy_to_k8s:
   stage: deploy
-  image: alpine:3.19
+  image: bitnami/kubectl:latest
   before_script:
-    - apk add --no-cache bash kubectl
+    # Set up kubeconfig from the file variable
+    - export KUBECONFIG=$KUBECONFIG_CONTENT
+    - kubectl config use-context user@kubernetes-cicd-serviceaccount
+    - kubectl version --client
+    - kubectl cluster-info
   script: |
     sed -i "s|image: .*/backend:.*|image: $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHORT_SHA|" k8s/backend-deployment.yaml
     sed -i "s|image: .*/frontend:.*|image: $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHORT_SHA|" k8s/frontend-deployment.yaml
 
-    kubectl config set-cluster k8s --server="$KUBE_URL" --insecure-skip-tls-verify=true
-    kubectl config set-credentials gitlab --token="$KUBE_TOKEN"
-    kubectl config set-context default --cluster=k8s --user=gitlab --namespace=$KUBE_NAMESPACE
-    kubectl config use-context default
-
-    kubectl apply -f k8s/
+    kubectl apply -f k8s/ --namespace=$KUBE_NAMESPACE
+    kubectl rollout status deployment/backend --namespace=$KUBE_NAMESPACE --timeout=5m
+    kubectl rollout status deployment/frontend --namespace=$KUBE_NAMESPACE --timeout=5m
+    kubectl get pods --namespace=$KUBE_NAMESPACE
+    kubectl get services --namespace=$KUBE_NAMESPACE
   only:
     - main
+  environment:
+    name: production
+    kubernetes:
+      namespace: $KUBE_NAMESPACE
