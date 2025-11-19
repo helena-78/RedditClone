@@ -12,14 +12,14 @@ spec:
   template:
     metadata:
       labels:
-        app: backend   
+        app: backend
     spec:
       securityContext:
-        fsGroup: 1000 
+        fsGroup: 1000
       initContainers:
         - name: django-migrate
           image: registry.gitlab.cs.ut.ee/devops/teams/django-startup/successful-project/backend-new:latest
-          command: ["python", "manage.py", "migrate"]
+          command: [ "python", "manage.py", "migrate" ]
           envFrom:
             - configMapRef:
                 name: backend-config
@@ -61,7 +61,7 @@ spec:
           persistentVolumeClaim:
             claimName: backend-media-pvc
       imagePullSecrets:
-        - name: gitlab-registry-secret2
+        - name: gitlab-registry-secret
 ---
 apiVersion: v1
 kind: Service
