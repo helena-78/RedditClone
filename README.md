@@ -532,17 +532,17 @@ Metrics endpoint path: /metrics
 The following metrics are exported by the backend.
 
 HTTP Metrics
-Metric	                            Type	        Description
-http_request_duration_seconds	    histogram	    HTTP request duration by method, endpoint, and status
-http_requests_total	                counter	        Total number of HTTP requests
-http_errors_total	                counter	        Total number of HTTP errors
+Metric	                                Type	        Description
+http_request_duration_seconds	        histogram	    HTTP request duration by method, endpoint, and status
+http_request_duration_seconds_bucket    histogram       Percentile request latency
+http_requests_total	                    counter	        Total number of HTTP requests
+http_errors_total	                    counter	        Total number of HTTP errors
 
 Application Metrics
 Metric	                        Type	            Description
-app_posts_total	                gauge	            Number of posts stored in the database
-app_users_total	                gauge	            Number of registered users
-app_posts_created_total	        counter	            Total posts created
-app_users_registered_total	    counter	            otal users registered
+app_posts_total	                counter	            Number of posts stored in the database
+app_users_total	                counter	            Number of registered users
+
 
 
 
