@@ -2,9 +2,7 @@
 
 # Project Description
 
-A full-stack social media platform built with Next.js and Django REST Framework, allowing users to create posts with
-text and images, and interact through likes and dislikes. Features user authentication, private posts, and automated
-CI/CD deployment.
+A full-stack social media platform built with Next.js and Django REST Framework, allowing users to create posts with text and images, and interact through likes and dislikes. Features user authentication, private posts, containerized deployment on Kubernetes, and automated CI/CD pipeline.
 
 ## Features
 
@@ -23,10 +21,12 @@ CI/CD deployment.
 
 Decoupled full-stack application with production deployment:
 
-- **Frontend**: Next.js (React) managed by PM2 process manager
-- **Backend**: Django REST Framework served by Gunicorn WSGI server
-- **Database**: PostgreSQL 16
-- **Web Server**: Nginx reverse proxy with SSL/TLS
+- **Frontend**: Next.js (React) in Docker container
+- **Backend**: Django REST Framework with Daphne ASGI server in Docker container
+- **Database**: PostgreSQL in Kubernetes with persistent storage
+- **Cache/Message Broker**: Redis for WebSocket support
+- **Orchestration**: Kubernetes with automated deployments
+- **Ingress**: TLS termination and traffic routing
 - **Deployment**: Automated CI/CD pipeline via GitLab
 
 ## Tech Stack
@@ -37,34 +37,40 @@ Decoupled full-stack application with production deployment:
 - TypeScript/JavaScript
 - Axios for API communication
 - ESLint 9.13.0 & Prettier 3.3.3
+- Docker multi-stage build (alpine-based)
 
 ### Backend
 
 - Django 5.1 with Django REST Framework 3.15.2
 - Python 3.12
 - PostgreSQL database
+- Redis for caching and WebSocket support
 - Pillow for image processing
 - djangorestframework-simplejwt 5.3.1 for JWT authentication
-- Gunicorn WSGI server
+- Daphne ASGI server (WebSocket support)
+- Channels and channels-redis for real-time features
 
 ### DevOps
 
 - GitLab CI/CD with 5-stage pipeline
-- Nginx web server
-- PM2 process manager
-- Let's Encrypt SSL certificates
-- Automated secret detection
+- Docker (Buildah for CI/CD builds)
+- Kubernetes cluster
+- GitLab Container Registry
+- Kubernetes Ingress with TLS certificates
+- Kubernetes Persistent Volume Claims (PVCs)
+- ConfigMaps and Secrets
 
 ## Live Application
 
-**Production URL**: https://django-startup-okk.cloud.ut.ee/
+**Production URL**: https://djst-project.kubernetes.devops.cs.ut.ee/
 
-The application is deployed on Ubuntu 24.04 VM with:
+The application is deployed on Kubernetes with:
 
-- HTTPS enforced (automatic HTTP to HTTPS redirect)
-- TLS 1.2/1.3 encryption
-- Nginx reverse proxy
-- Automated deployments on push to `main` branch
+- HTTPS enforced with TLS certificates
+- Containerized microservices architecture
+- Persistent storage for database and media files
+- Automated rolling updates with zero downtime
+- Health checks and automatic pod recovery
 
 ## Quick Start (Local Development)
 
@@ -73,6 +79,7 @@ The application is deployed on Ubuntu 24.04 VM with:
 - Node.js v18+
 - Python v3.12+
 - PostgreSQL (for production-like setup)
+- Docker (optional, for containerized development)
 
 ### Installation
 
@@ -106,6 +113,16 @@ The application is deployed on Ubuntu 24.04 VM with:
 4. **Access the application**
     - Frontend: http://localhost:3000
     - API: http://localhost:8000/api/
+
+### Docker Development (Alternative)
+```
+# Build containers
+docker build -t backend:dev -f backend/Dockerfile ./backend
+docker build -t frontend:dev -f frontend/Dockerfile ./frontend
+
+# Run with docker-compose (if configured)
+docker-compose up
+```
 
 ## Basic Usage
 
@@ -230,13 +247,26 @@ The GitLab CI/CD pipeline automatically runs on every push:
 1. **Lint**: Pylint (Python) and ESLint (JavaScript/TypeScript)
 2. **Format**: Black (Python) and Prettier (JavaScript/TypeScript)
 3. **Test**: Unit tests with coverage reporting (PostgreSQL test database)
-4. **Build**: Backend migrations and frontend compilation
-5. **Deploy**: Automated deployment to production (main branch only)
+4. **Container**: Build and push Docker images to GitLab Container Registry using Buildah
+5. **Deploy**: Automated deployment to Kubernetes staging environment (main branch only)
+
+**Container Build Process**:
+- Backend and frontend built as separate Docker images
+- Multi-stage builds for optimized image sizes
+- Images tagged with commit SHA and `latest`
+- Pushed to GitLab Container Registry
+- Non-root users in containers for security
+
+**Kubernetes Deployment Process**:
+- Kubernetes manifests applied to `django-startup-staging` namespace
+- Rolling updates triggered to pull new images
+- Health checks ensure successful deployment
+- Zero-downtime deployments with automatic rollback on failure
 
 Additional security:
-
 - Secret detection scan on all commits
 - Prevents credential leaks
+- Container vulnerability scanning (if enabled)
 
 ## Project Structure
 
@@ -245,14 +275,31 @@ successful-project/
 ├── backend/               # Django REST API
 │   ├── main/             # Main app with models, views, serializers
 │   ├── config/           # Django settings and configuration
-│   ├── media/            # Uploaded images
+│   ├── media/            # Uploaded images (mounted from PVC in K8s)
+│   ├── Dockerfile        # Backend container definition
 │   └── manage.py
 ├── frontend/             # Next.js application
 │   ├── app/             # Pages and layouts
 │   ├── components/      # Reusable components
 │   ├── utils/           # Reusable functions
-│   └── services/        # API service layer
-├── docs/                # Documentation
+│   ├── services/        # API service layer
+│   └── Dockerfile       # Frontend container definition
+├── k8s/                 # Kubernetes manifests
+│   ├──  backend-deployment.yaml
+│   ├──  backend-media-pvc.yaml
+│   ├──  backend-servicemonitor.yaml
+│   ├──  cicd-rbac.yaml
+│   ├──  frontend-deployment.yaml
+│   ├──  ingress.yaml
+│   ├──  network-policy.yaml
+│   ├──  nginx-deployment.yaml
+│   ├──  nginx.conf
+│   ├──  postgres-deployment.yaml
+│   ├──  postgres-pvc.yaml
+│   ├──  postgres-service.yaml
+│   ├──  redis-service.yaml
+│   ├──  secret-template.yaml
+├── docker-compose.yaml
 ├── .gitlab-ci.yml       # CI/CD pipeline configuration
 └── requirements.txt     # Python dependencies
 ```
@@ -264,7 +311,7 @@ For detailed information:
 - **Technical Design Document** (`TECHNICAL_DESIGN.md`) - Architecture, component interactions, API documentation,
   deployment details
 - **CI/CD Pipeline** - See `.gitlab-ci.yml` for complete pipeline configuration
-- **Deployment** - Production deployment on Ubuntu VM with Nginx, Gunicorn, and PM2
+- **Kubernetes Manifests** - See k8s/ directory for deployment configurations
 
 ## Development Commands
 
@@ -287,14 +334,48 @@ npm run start    # Start production server
 npm run lint     # Run ESLint
 ```
 
+### Docker Commands
+
+```bash
+# Build images
+docker build -t backend:latest -f backend/Dockerfile ./backend
+docker build -t frontend:latest -f frontend/Dockerfile ./frontend
+
+# Run containers locally
+docker run -p 8000:8000 backend:latest
+docker run -p 3000:3000 frontend:latest
+```
+
+### Kubernetes Commands
+
+```bash
+# Apply manifests
+kubectl apply -f k8s/ -n django-startup-staging
+
+# Check deployment status
+kubectl get deployments -n django-startup-staging
+kubectl get pods -n django-startup-staging
+
+# View logs
+kubectl logs deployment/backend-deployment -n django-startup-staging
+kubectl logs deployment/djst-frontend-deployment -n django-startup-staging
+
+# Restart deployments
+kubectl rollout restart deployment/backend-deployment -n django-startup-staging
+kubectl rollout restart deployment/djst-frontend-deployment -n django-startup-staging
+```
+
 ### Production Deployment
 
 Deployment is automated via GitLab CI/CD:
 
 - Push to `main` branch triggers the pipeline
-- All tests must pass
-- Application automatically deployed to production VM
-- Services (Gunicorn, PM2) automatically restarted
+- Lint and format checks run first
+- Unit tests must pass
+- Docker images built and pushed to GitLab Container Registry
+- Kubernetes deployment automatically updated with new images
+- Rolling update ensures zero downtime
+- Health checks verify successful deployment
 
 ## Security Features
 
@@ -303,8 +384,17 @@ Deployment is automated via GitLab CI/CD:
 - **Password hashing** with PBKDF2-SHA256
 - **XSS prevention** through input validation and output sanitization
 - **Secret detection** in CI/CD pipeline
-- **Nginx reverse proxy** as security layer
-- **Application ports not publicly exposed** (3000, 8000 only accessible via Nginx)
+- **Container security**:
+    - Non-root users in all containers
+    - Minimal base images (alpine, slim)
+    - Multi-stage builds reduce attack surface
+    - Health checks for automatic recovery
+- **Kubernetes security**:
+    - Network isolation between services
+    - Secrets management for sensitive data
+    - ConfigMaps for non-sensitive configuration
+    - RBAC access control
+    - Service account authentication
 
 Pipeline stages will validate:
 
@@ -322,10 +412,45 @@ Required environment variables for backend:
 POSTGRES_DB=your_database_name
 POSTGRES_USER=your_database_user
 POSTGRES_PASSWORD=your_database_password
-POSTGRES_HOST=localhost  # or your database host
+POSTGRES_HOST=localhost
 POSTGRES_PORT=5432
 
 SECRET_KEY=your_django_secret_key
-DEBUG=False  # Set to False in production
-ALLOWED_HOSTS=django-startup-okk.cloud.ut.ee,localhost
+DEBUG=True  # Set to False in production
 ```
+
+Configuration managed through Kubernetes resources:
+ConfigMap:
+
+```yaml
+POSTGRES_DB=<database_name>
+POSTGRES_HOST=<postgres_service_name>
+POSTGRES_PORT=5432
+DEBUG=False
+```
+
+Secret (backend-secret):
+
+```yaml
+POSTGRES_USER=<encrypted>
+POSTGRES_PASSWORD=<encrypted>
+SECRET_KEY=<encrypted>
+```
+
+Secrets are injected into pods as environment variables and never committed to source control.
+
+
+## Kubernetes Architecture
+
+The application runs as containerized microservices:
+
+- **Backend pods**: Django REST API with Daphne ASGI server
+- **Frontend pods**: Next.js application
+- **PostgreSQL pods**: Database with persistent storage
+- **Redis pods**: Caching and message broker
+- **Ingress**: Routes external traffic with TLS termination
+- **Services**: Internal load balancing for pod communication
+- **PVCs**: Persistent storage for database and media files
+
+Traffic flow:
+User (HTTPS) → Ingress (TLS) → Services → Pods → PostgreSQL/Redis
