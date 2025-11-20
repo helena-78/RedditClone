@@ -27,8 +27,10 @@ SECRET_KEY = os.getenv('SECRET_KEY')
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.getenv('DEBUG')
 
-ALLOWED_HOSTS = ['193.40.154.146', 'localhost', '127.0.0.1', 'django-startup-okk.cloud.ut.ee', 'djst-project.kubernetes.devops.cs.ut.ee']
 
+
+#ALLOWED_HOSTS = ['193.40.154.146', 'localhost', '127.0.0.1', 'django-startup-okk.cloud.ut.ee', 'djst-project.kubernetes.devops.cs.ut.ee']
+ALLOWED_HOSTS = ['*']
 
 # Application definition
 
