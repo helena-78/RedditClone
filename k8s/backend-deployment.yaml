@@ -29,15 +29,16 @@ spec:
         - name: backend
           image: registry.gitlab.cs.ut.ee/devops/teams/django-startup/successful-project/backend-new:latest
           ports:
-            - containerPort: 8000
+            - name: http
+              containerPort: 8000
           envFrom:
             - configMapRef:
                 name: backend-config
             - secretRef:
                 name: backend-secret
-          # volumeMounts:
-          #   - name: media-storage
-          #     mountPath: /app/media
+          volumeMounts:
+           - name: media-storage
+             mountPath: /app/media
           livenessProbe:
             httpGet:
               path: /healthz
@@ -57,19 +58,27 @@ spec:
             initialDelaySeconds: 5
             periodSeconds: 5
       volumes:
-        - name: media-volume
+        - name: media-storage
           persistentVolumeClaim:
             claimName: backend-media-pvc
       imagePullSecrets:
-        - name: gitlab-registry-secret2
+        - name: gitlab-registry-secret
 ---
 apiVersion: v1
 kind: Service
 metadata:
   name: backend-service
+  namespace: django-startup-staging
+  labels:
+    app: backend
+#  annotations:
+#    prometheus.io/scrape: "true"
+#    prometheus.io/port: "8000"     # <— the metrics port that the application exposes, this will be scraped
+#    prometheus.io/path: "/metrics"
 spec:
   selector:
     app: backend
   ports:
-    - port: 8000
+    - name: http
+      port: 8000
       targetPort: 8000
