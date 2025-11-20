@@ -697,6 +697,6 @@ max(
 ) > bool 0
 ```
 
-Grafana Dashboard URL
+## Grafana Dashboard URL
 
 https://monitoring.kubernetes.devops.cs.ut.ee/d/ecpjzrt/django-startup-application-monitoring?orgId=1&from=2025-11-20T10:44:18.337Z&to=2025-11-20T12:25:29.046Z&timezone=browser&refresh=auto
