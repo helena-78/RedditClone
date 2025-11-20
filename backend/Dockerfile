@@ -1,5 +1,9 @@
 # Backend Dockerfile for Django REST API
-FROM python:3.12-slim
+# FROM python:3.12-slim
+FROM public.ecr.aws/docker/library/python:3.12-slim
+
+ARG SECRET_KEY
+ENV DJANGO_SECRET_KEY=${SECRET_KEY}
 
 # Set environment variables
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -22,7 +26,7 @@ RUN apt-get update && apt-get install -y \
 COPY requirements.txt .
 RUN pip install --upgrade pip && \
     pip install -r requirements.txt && \
-    pip install gunicorn daphne channels channels-redis
+    pip install gunicorn daphne channels channels-redis prometheus_client
 
 # Copy project files
 COPY . .

@@ -18,6 +18,9 @@ from django.db import models
 from html import escape
 from channels.layers import get_channel_layer
 from asgiref.sync import async_to_sync
+from django.http import HttpResponse
+
+from .metrics import get_metrics, posts_created_total, users_registered_total
 
 
 class PostViewSet(viewsets.ModelViewSet):
@@ -42,6 +45,9 @@ class PostViewSet(viewsets.ModelViewSet):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         self.perform_create(serializer)
+
+        # Increment posts created counter
+        posts_created_total.inc()
         
         # Broadcast new post to WebSocket
         self.broadcast_new_post(serializer.instance)
@@ -177,6 +183,15 @@ class RegisterView(generics.CreateAPIView):
     serializer_class = RegisterSerializer
     permission_classes = [AllowAny]
 
+    def create(self, request, *args, **kwargs):
+
+        response = super().create(request, *args, **kwargs)
+
+        # Increment users registered counter
+        users_registered_total.inc()
+
+        return response
+
 
 class LoginView(APIView):
     permission_classes = [AllowAny]
@@ -215,3 +230,13 @@ class ChangePasswordView(APIView):
         return Response(
             {"detail": "Password updated successfully."}, status=status.HTTP_200_OK
         )
+
+def metrics_view(request):
+    """
+    Expose Prometheus metrics at /metrics endpoint
+    """
+    metrics_data = get_metrics()
+    return HttpResponse(
+        metrics_data,
+        content_type='text/plain; version=0.0.4; charset=utf-8'
+    )

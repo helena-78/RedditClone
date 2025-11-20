@@ -6,6 +6,8 @@ metadata:
     app: backend
 spec:
   replicas: 1
+  strategy:
+    type: Recreate
   selector:
     matchLabels:
       app: backend
@@ -14,28 +16,52 @@ spec:
       labels:
         app: backend
     spec:
+      securityContext:
+        fsGroup: 1000
+      initContainers:
+        - name: django-migrate
+          image: registry.gitlab.cs.ut.ee/devops/teams/django-startup/successful-project/backend-new:latest
+          command: [ "python", "manage.py", "migrate" ]
+          envFrom:
+            - configMapRef:
+                name: backend-config
+            - secretRef:
+                name: backend-secret
       containers:
         - name: backend
-          image: registry.hpc.ut.ee/django-startup/backend:latest
+          image: registry.gitlab.cs.ut.ee/devops/teams/django-startup/successful-project/backend-new:latest
           ports:
             - containerPort: 8000
-          env:
-            - name: POSTGRES_DB
-              value: "redit-db"
-            - name: POSTGRES_USER
-              value: "postgres"
-            - name: POSTGRES_PASSWORD
-              value: "postgres"
-            - name: POSTGRES_HOST
-              value: "postgres"
-            - name: POSTGRES_PORT
-              value: "5432"
+          envFrom:
+            - configMapRef:
+                name: backend-config
+            - secretRef:
+                name: backend-secret
           volumeMounts:
             - name: media-storage
               mountPath: /app/media
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8000
+              httpHeaders:
+                - name: Host
+                  value: djst-project.kubernetes.devops.cs.ut.ee
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 8000
+              httpHeaders:
+                - name: Host
+                  value: djst-project.kubernetes.devops.cs.ut.ee
+            initialDelaySeconds: 5
+            periodSeconds: 5
       volumes:
         - name: media-storage
-          emptyDir: {}
+          persistentVolumeClaim:
+            claimName: backend-media-pvc
       imagePullSecrets:
         - name: gitlab-registry-secret
 ---
