@@ -137,6 +137,33 @@ Response:
 ### Kubernetes Cluster Configuration
 Container Platform: Docker containers orchestrated by Kubernetes
 
+### High-Level Architecture Overview
+`Deployments`:
+- backend-deployment: Django REST API with Daphne ASGI server
+- djst-frontend-deployment: Next.js frontend application
+- PostgreSQL deployment: Database server with persistent storage
+- Redis deployment: Caching and message broker
+
+`Services`:
+- backend-service: Internal ClusterIP service exposing backend on port 8000
+- frontend-service: Internal ClusterIP service exposing frontend on port 3000
+- PostgreSQL service: Internal ClusterIP service for database connectivity
+- Redis service: Internal ClusterIP service for cache/message broker
+
+`Ingress`:
+`Ingress Controller`: External entry point with TLS termination
+- Routes /api/ → backend-service:8000
+- Routes /ws/ → backend-service:8000 (WebSocket)
+- Routes /media/ → backend-service:8000
+- Routes / → frontend-service:3000
+
+`Persistent Storage`:
+- backend-media-pvc: Persistent Volume Claim for media files (mounted at /app/media in backend pods)
+- PostgreSQL PVC: Persistent Volume Claim for database data
+
+`Namespace`:
+- All resources deployed in django-startup-staging namespace
+
 ### Kubernetes Resources:
 
 1. Backend Deployment (backend-deployment)
@@ -155,7 +182,6 @@ Container Platform: Docker containers orchestrated by Kubernetes
     - Health checks: HTTP probe on port 3000
     - Non-root user: nextjs (UID 1001)
 
-
 3. PostgreSQL Deployment
     - Container: PostgreSQL 16
     - Persistent Storage: PVC for database files
@@ -172,6 +198,28 @@ Container Platform: Docker containers orchestrated by Kubernetes
         - /api/ → Backend service (port 8000)
         - /ws/ → Backend service for WebSocket connections
         - /media/ → Backend service for media files
+
+### Traffic Flow Description:
+
+1. `External Request`: User sends HTTPS request to https://djst-project.kubernetes.devops.cs.ut.ee/
+2. `Ingress Layer`: Ingress Controller terminates TLS and inspects path:
+    - Root path (/) → forwards to frontend-service
+    - API paths (/api/*) → forwards to backend-service
+    - WebSocket paths (/ws/*) → forwards to backend-service
+    - Media paths (/media/*) → forwards to backend-service for static file serving
+
+3. `Service Layer`: Kubernetes Service load balances request to healthy pod(s)
+4. `Pod Layer`: Application container processes request
+5. `Internal Communication`:
+    - Frontend pods call backend-service via internal cluster DNS
+    - Backend pods connect to PostgreSQL service for database queries
+    - Backend pods connect to Redis service for caching and WebSocket messages
+
+6. `Persistent Storage`:
+    - Backend pods read/write media files to backend-media-pvc
+    - PostgreSQL pods persist data to database PVC
+
+7. `Response`: Data flows back through same path to user
 
 ### Application Access
 
@@ -192,6 +240,64 @@ Container Platform: Docker containers orchestrated by Kubernetes
 - Persistent Volume Claims ensure data persistence across pod restarts
 - Media files stored in backend-media-pvc
 - Database files stored in PostgreSQL PVC
+
+## Configuration Management
+
+### ConfigMaps
+
+**ConfigMap Name**: `backend-config`
+
+Non-sensitive environment variables stored in ConfigMap:
+
+| Variable | Purpose | Example Value |
+|----------|---------|---------------|
+| `POSTGRES_DB` | Database name | Production database name |
+| `POSTGRES_HOST` | Database hostname | PostgreSQL service DNS name |
+| `POSTGRES_PORT` | Database port | `5432` |
+| `DEBUG` | Django debug mode | `"False"` (always disabled in production) |
+
+These configuration values are injected into backend pods as environment variables. ConfigMaps allow changing configuration without rebuilding container images.
+
+**Access Pattern**:
+```yaml
+envFrom:
+  - configMapRef:
+      name: backend-config
+```
+
+### Secrets
+
+**Secret Name**: `backend-secret`  
+**Type**: Opaque
+
+Sensitive data stored in Kubernetes Secrets:
+
+| Variable | Purpose | Security Importance |
+|----------|---------|---------------------|
+| `POSTGRES_USER` | Database username | Credentials for database authentication |
+| `POSTGRES_PASSWORD` | Database password | Protects database access |
+| `SECRET_KEY` | Django secret key | Used for cryptographic signing, sessions, CSRF protection |
+
+**Security Features**:
+- Secrets are base64-encoded in etcd (Kubernetes data store)
+- Access controlled by Kubernetes RBAC
+- Only pods in the same namespace with proper service account can access
+- Never committed to source control
+- Managed separately from application code
+
+These secret values are injected into backend pods as environment variables:
+```yaml
+envFrom:
+  - secretRef:
+      name: backend-secret
+```
+
+**Secret Management Workflow**:
+1. Secrets created manually or via CI/CD in Kubernetes cluster
+2. Backend deployment references secret by name
+3. Kubernetes injects secret values as environment variables at pod runtime
+4. Application code accesses via standard environment variable reading
+5. Secrets can be updated independently of deployments (requires pod restart)
 
 ## CI/CD Pipeline Documentation
 
