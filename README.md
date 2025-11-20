@@ -471,7 +471,7 @@ Returns HTTP 200 once the backend is ready as atabase connection establishing an
 
 Both endpoints also export HTTP metrics through the Prometheus middleware.
 
-## ubernetes Probes Configuration
+## Kubernetes Probes Configuration
 
 In the backend Deployment, the probes are configured as follows:
 ```yaml
