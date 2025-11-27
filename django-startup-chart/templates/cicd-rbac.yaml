@@ -1,4 +1,4 @@
-{ { - if .Values.cicd.rbac.enabled - } }
+{{- if .Values.cicd.rbac.enabled -}}
 apiVersion: v1
 kind: ServiceAccount
 metadata:
@@ -54,4 +54,4 @@ subjects:
   - kind: ServiceAccount
     name: { { .Values.cicd.rbac.serviceAccountName } }
     namespace: { { .Values.global.namespace } }
-  { { - end - } }
+  {{- end -}}
