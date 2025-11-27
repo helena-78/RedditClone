@@ -1,57 +1,57 @@
-{{- if .Values.cicd.rbac.enabled -}}
-apiVersion: v1
-kind: ServiceAccount
-metadata:
-  name: {{ .Values.cicd.rbac.serviceAccountName }}
-  namespace: {{ .Values.global.namespace }}
-  labels:
-    {{- include "django-startup.labels" . | nindent 4 }}
----
-apiVersion: v1
-kind: Secret
-metadata:
-  name: {{ .Values.cicd.rbac.serviceAccountName }}-token
-  namespace: {{ .Values.global.namespace }}
-  labels:
-    {{- include "django-startup.labels" . | nindent 4 }}
-  annotations:
-    kubernetes.io/service-account.name: {{ .Values.cicd.rbac.serviceAccountName }}
-type: kubernetes.io/service-account-token
----
-apiVersion: rbac.authorization.k8s.io/v1
-kind: Role
-metadata:
-  name: {{ .Values.cicd.rbac.serviceAccountName }}-role
-  namespace: {{ .Values.global.namespace }}
-  labels:
-    {{- include "django-startup.labels" . | nindent 4 }}
-rules:
-  - apiGroups: [ "" ]
-    resources: [ "pods", "pods/log", "configmaps", "secrets", "services", "persistentvolumeclaims" ]
-    verbs: [ "get", "list", "watch", "create", "update", "patch", "delete" ]
-  - apiGroups: [ "apps", "extensions" ]
-    resources: [ "deployments", "replicasets", "statefulsets" ]
-    verbs: [ "get", "list", "watch", "create", "update", "patch", "delete" ]
-  - apiGroups: [ "networking.k8s.io" ]
-    resources: [ "ingresses", "networkpolicies" ]
-    verbs: [ "get", "list", "watch", "create", "update", "patch", "delete" ]
-  - apiGroups: [ "monitoring.coreos.com" ]
-    resources: [ "servicemonitors" ]
-    verbs: [ "get", "list", "watch", "create", "update", "patch", "delete" ]
----
-apiVersion: rbac.authorization.k8s.io/v1
-kind: RoleBinding
-metadata:
-  name: {{ .Values.cicd.rbac.serviceAccountName }}-rolebinding
-  namespace: {{ .Values.global.namespace }}
-  labels:
-    {{- include "django-startup.labels" . | nindent 4 }}
-roleRef:
-  apiGroup: rbac.authorization.k8s.io
-  kind: Role
-  name: {{ .Values.cicd.rbac.serviceAccountName }}-role
-subjects:
-  - kind: ServiceAccount
-    name: {{ .Values.cicd.rbac.serviceAccountName }}
-    namespace: {{ .Values.global.namespace }}
-  {{- end -}}
+#{{- if .Values.cicd.rbac.enabled -}}
+#apiVersion: v1
+#kind: ServiceAccount
+#metadata:
+#  name: {{ .Values.cicd.rbac.serviceAccountName }}
+#  namespace: {{ .Values.global.namespace }}
+#  labels:
+#    {{- include "django-startup.labels" . | nindent 4 }}
+#---
+#apiVersion: v1
+#kind: Secret
+#metadata:
+#  name: {{ .Values.cicd.rbac.serviceAccountName }}-token
+#  namespace: {{ .Values.global.namespace }}
+#  labels:
+#    {{- include "django-startup.labels" . | nindent 4 }}
+#  annotations:
+#    kubernetes.io/service-account.name: {{ .Values.cicd.rbac.serviceAccountName }}
+#type: kubernetes.io/service-account-token
+#---
+#apiVersion: rbac.authorization.k8s.io/v1
+#kind: Role
+#metadata:
+#  name: {{ .Values.cicd.rbac.serviceAccountName }}-role
+#  namespace: {{ .Values.global.namespace }}
+#  labels:
+#    {{- include "django-startup.labels" . | nindent 4 }}
+#rules:
+#  - apiGroups: [ "" ]
+#    resources: [ "pods", "pods/log", "configmaps", "secrets", "services", "persistentvolumeclaims" ]
+#    verbs: [ "get", "list", "watch", "create", "update", "patch", "delete" ]
+#  - apiGroups: [ "apps", "extensions" ]
+#    resources: [ "deployments", "replicasets", "statefulsets" ]
+#    verbs: [ "get", "list", "watch", "create", "update", "patch", "delete" ]
+#  - apiGroups: [ "networking.k8s.io" ]
+#    resources: [ "ingresses", "networkpolicies" ]
+#    verbs: [ "get", "list", "watch", "create", "update", "patch", "delete" ]
+#  - apiGroups: [ "monitoring.coreos.com" ]
+#    resources: [ "servicemonitors" ]
+#    verbs: [ "get", "list", "watch", "create", "update", "patch", "delete" ]
+#---
+#apiVersion: rbac.authorization.k8s.io/v1
+#kind: RoleBinding
+#metadata:
+#  name: {{ .Values.cicd.rbac.serviceAccountName }}-rolebinding
+#  namespace: {{ .Values.global.namespace }}
+#  labels:
+#    {{- include "django-startup.labels" . | nindent 4 }}
+#roleRef:
+#  apiGroup: rbac.authorization.k8s.io
+#  kind: Role
+#  name: {{ .Values.cicd.rbac.serviceAccountName }}-role
+#subjects:
+#  - kind: ServiceAccount
+#    name: {{ .Values.cicd.rbac.serviceAccountName }}
+#    namespace: {{ .Values.global.namespace }}
+#  {{- end -}}
