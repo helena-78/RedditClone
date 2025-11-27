@@ -19,7 +19,7 @@ stages:
   # - format
   # - test
   # - build
-  # - container
+  - container
   - deploy
 
 # pylint:
@@ -147,53 +147,53 @@ stages:
 # #     - Kirill_branch
 
 # # ---------- Container Build & Push ----------
-# backend-container:
-#   stage: container
-#   image:
-#     name: quay.io/buildah/stable:latest
-#     entrypoint: [""]
-#   variables:
-#     IMAGE_TAG: $CI_REGISTRY_IMAGE/backend-new:$CI_COMMIT_SHORT_SHA
-#     IMAGE_LATEST: $CI_REGISTRY_IMAGE/backend-new:latest
-#     STORAGE_DRIVER: vfs
-#   before_script:
-#     - buildah login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
-#   script:
-#     - |
-#       buildah bud \
-#         -f backend/Dockerfile \
-#         --build-arg SECRET_KEY="${DJANGO_SECRET_KEY}" \
-#         -t "${IMAGE_TAG}" \
-#         -t "${IMAGE_LATEST}" \
-#         ./backend
-#     - buildah push "${IMAGE_TAG}"
-#     - buildah push "${IMAGE_LATEST}"
-#     - echo "✓ Backend images pushed:"
-#     - echo "  - ${IMAGE_TAG}"
-#     - echo "  - ${IMAGE_LATEST}"
-#   only:
-#     - main
+backend-container:
+  stage: container
+  image:
+    name: quay.io/buildah/stable:latest
+    entrypoint: [""]
+  variables:
+    IMAGE_TAG: $CI_REGISTRY_IMAGE/backend-new:$CI_COMMIT_SHORT_SHA
+    IMAGE_LATEST: $CI_REGISTRY_IMAGE/backend-new:latest
+    STORAGE_DRIVER: vfs
+  before_script:
+    - buildah login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+  script:
+    - |
+      buildah bud \
+        -f backend/Dockerfile \
+        --build-arg SECRET_KEY="${DJANGO_SECRET_KEY}" \
+        -t "${IMAGE_TAG}" \
+        -t "${IMAGE_LATEST}" \
+        ./backend
+    - buildah push "${IMAGE_TAG}"
+    - buildah push "${IMAGE_LATEST}"
+    - echo "✓ Backend images pushed:"
+    - echo "  - ${IMAGE_TAG}"
+    - echo "  - ${IMAGE_LATEST}"
+  only:
+    - main
 
-# frontend-container:
-#   stage: container
-#   image:
-#     name: quay.io/buildah/stable:latest
-#     entrypoint: [""]
-#   variables:
-#     IMAGE_TAG: $CI_REGISTRY_IMAGE/frontend-new:$CI_COMMIT_SHORT_SHA
-#     IMAGE_LATEST: $CI_REGISTRY_IMAGE/frontend-new:latest
-#     STORAGE_DRIVER: vfs
-#   before_script:
-#     - buildah login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
-#   script:
-#     - buildah bud -f frontend/Dockerfile -t $IMAGE_TAG -t $IMAGE_LATEST ./frontend
-#     - buildah push $IMAGE_TAG
-#     - buildah push $IMAGE_LATEST
-#     - echo "✓ Frontend images pushed:"
-#     - echo "  - ${IMAGE_TAG}"
-#     - echo "  - ${IMAGE_LATEST}"
-#   only:
-#     - main
+frontend-container:
+  stage: container
+  image:
+    name: quay.io/buildah/stable:latest
+    entrypoint: [""]
+  variables:
+    IMAGE_TAG: $CI_REGISTRY_IMAGE/frontend-new:$CI_COMMIT_SHORT_SHA
+    IMAGE_LATEST: $CI_REGISTRY_IMAGE/frontend-new:latest
+    STORAGE_DRIVER: vfs
+  before_script:
+    - buildah login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+  script:
+    - buildah bud -f frontend/Dockerfile -t $IMAGE_TAG -t $IMAGE_LATEST ./frontend
+    - buildah push $IMAGE_TAG
+    - buildah push $IMAGE_LATEST
+    - echo "✓ Frontend images pushed:"
+    - echo "  - ${IMAGE_TAG}"
+    - echo "  - ${IMAGE_LATEST}"
+  only:
+    - main
 
 # ---------- Secret Detection ----------
 # include:
