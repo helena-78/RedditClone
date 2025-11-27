@@ -292,7 +292,8 @@ deploy-to-kubernetes:
 
   script:
     - echo "Deploying with Helm..."
-    - helm upgrade --install django-startup ./django-startup-chart/ \
+    - |
+      helm upgrade --install django-startup ./django-startup-chart/ \
         --namespace django-startup-staging \
         --create-namespace \
         --values ./django-startup-chart/values.yaml \
