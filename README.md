@@ -454,3 +454,252 @@ The application runs as containerized microservices:
 
 Traffic flow:
 User (HTTPS) → Ingress (TLS) → Services → Pods → PostgreSQL/Redis
+
+## Health, Readiness & Metrics Documentation
+
+**Health & Readiness Endpoints**
+
+The application exposes two built-in HTTP endpoints:
+
+- /healthz — Liveness endpoint
+Used by Kubernetes to verify that the application process is running and not stuck.
+Returns HTTP 200 when the backend is alive.
+
+- /readyz — Readiness endpoint
+Indicates whether the application is fully initialized and ready to receive traffic.
+Returns HTTP 200 once the backend is ready as atabase connection establishing and migrations applied.
+
+Both endpoints also export HTTP metrics through the Prometheus middleware.
+
+## Kubernetes Probes Configuration
+
+In the backend Deployment, the probes are configured as follows:
+```yaml
+livenessProbe:
+  httpGet:
+    path: /healthz
+    port: 8000
+    httpHeaders:
+      - name: Host
+        value: djst-project.kubernetes.devops.cs.ut.ee
+  initialDelaySeconds: 10
+  periodSeconds: 10
+
+readinessProbe:
+  httpGet:
+    path: /readyz
+    port: 8000
+    httpHeaders:
+      - name: Host
+        value: djst-project.kubernetes.devops.cs.ut.ee
+  initialDelaySeconds: 5
+  periodSeconds: 5
+```
+
+LivenessProbe starts 10 seconds after container startup.
+ReadinessProbe starts after 5 seconds, allowing the backend to initialize before receiving traffic.
+
+## Testing the Endpoints
+1. Through public Ingress
+```bash
+curl -I https://djst-project.kubernetes.devops.cs.ut.ee/healthz
+curl -I https://djst-project.kubernetes.devops.cs.ut.ee/readyz
+```
+
+2. Inside the Kubernetes cluster through backend service
+```bash
+kubectl port-forward svc/backend-service 9911:8000/healthz
+kubectl port-forward svc/backend-service 9911:8000/readyz
+```
+
+Both endpoints return HTTP/1.1 200 OK
+
+## Metrics
+
+All metrics are served over the same container port as the main application: 8000.
+
+```yaml
+ports:
+  - name: http
+    port: 8000
+    targetPort: 8000
+```
+
+Metrics endpoint path: /metrics
+
+**Collected Metrics**
+
+The following metrics are exported by the backend.
+
+HTTP Metrics
+Metric	                                Type	        Description
+http_request_duration_seconds	        histogram	    HTTP request duration by method, endpoint, and status
+http_request_duration_seconds_bucket    histogram       Percentile request latency
+http_requests_total	                    counter	        Total number of HTTP requests
+http_errors_total	                    counter	        Total number of HTTP errors
+
+Application Metrics
+Metric	                        Type	            Description
+app_posts_total	                counter	            Number of posts stored in the database
+app_users_total	                counter	            Number of registered users
+
+
+
+
+## Metrics Scraping (Prometheus Configuration)
+
+**ServiceMonitor**
+Metrics scraping is configured through a ServiceMonitor resource:
+
+```yaml
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: backend-servicemonitor
+  namespace: django-startup-staging
+  labels:
+    release: prometheus-stack
+spec:
+  selector:
+    matchLabels:
+      app: backend
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 15s
+      scrapeTimeout: 10s
+  namespaceSelector:
+    matchNames:
+      - django-startup-staging
+```
+
+Prometheus discovers the backend via the label app=backend.
+
+## NetworkPolicy
+
+Network policies explicitly allow:
+
+- Prometheus (from namespace prometheus-stack)
+
+- ingress-nginx (health checking)
+
+- internal pods to access port 8000 on the backend.
+
+network-policy.yaml
+```yaml
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-prometheus-scraping
+  namespace: django-startup-staging
+spec:
+  podSelector:
+    matchLabels:
+      app: backend
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: prometheus-stack
+      ports:
+        - protocol: TCP
+          port: 8000
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: ingress-nginx
+      ports:
+        - protocol: TCP
+          port: 8000
+    - from:
+        - podSelector: {}
+      ports:
+        - protocol: TCP
+          port: 8000
+```
+
+## Grafana — Dashboards and Queries
+
+Below are the impotrant Grafana panels and their underlying PromQL queries
+
+1. HTTP Requests per second
+```bash
+sum by (method, status) (
+  rate(http_requests_total{namespace="django-startup-staging"}[5m])
+)
+```
+
+
+2. 99th percentile request latency
+```bash
+histogram_quantile(0.99,
+  sum by (le) (rate(http_request_duration_seconds_bucket{namespace="django-startup-staging"}[5m]))
+)
+```
+
+3. 95th percentile request latency
+```bash
+histogram_quantile(0.95,
+  sum by (le) (rate(http_request_duration_seconds_bucket{namespace="django-startup-staging"}[5m]))
+)
+```
+
+4. HTTP Error rate
+```bash
+sum by(error_type) (
+  rate(http_errors_total{namespace="django-startup-staging"}[5m])
+)
+```
+5. Posts & Users statistics
+```bash
+max by(job) (app_posts_total{namespace="django-startup-staging"})
+
+max by(job) (app_users_total{namespace="django-startup-staging"})
+```
+
+6. PVC Usage (percentage)
+```bash
+(
+  kubelet_volume_stats_used_bytes{namespace="django-startup-staging", persistentvolumeclaim="backend-media-pvc"} 
+/
+  kubelet_volume_stats_capacity_bytes{namespace="django-startup-staging", persistentvolumeclaim="backend-media-pvc"}
+) * 100
+```
+7. CPU usage of the backend
+```bash
+sum(rate(container_cpu_usage_seconds_total{namespace="django-startup-staging", pod=~"backend-deployment.*", container="backend"}[5m])) * 100
+```
+
+8. Memory usage of the backend
+```bash
+sum(container_memory_working_set_bytes{namespace="django-startup-staging", pod=~"backend-deployment.*", container="backend"})
+```
+
+9. Health & readiness request counters
+```bash
+max(
+  http_requests_total{
+    namespace="django-startup-staging",
+    exported_endpoint="/healthz",
+    status="200"
+  }
+) > bool 0
+
+
+max(
+  http_requests_total{
+    namespace="django-startup-staging",
+    exported_endpoint="/readyz",
+    status="200"
+  }
+) > bool 0
+```
+
+## Grafana Dashboard URL
+
+https://monitoring.kubernetes.devops.cs.ut.ee/d/ecpjzrt/django-startup-application-monitoring?orgId=1&from=2025-11-20T10:44:18.337Z&to=2025-11-20T12:25:29.046Z&timezone=browser&refresh=auto
+
+## Application Web Page Link
+https://djst-project.kubernetes.devops.cs.ut.ee/
