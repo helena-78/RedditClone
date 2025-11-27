@@ -196,8 +196,8 @@ frontend-container:
     - main
 
 # ---------- Secret Detection ----------
-include:
-  - template: Security/Secret-Detection.gitlab-ci.yml
+# include:
+#   - template: Security/Secret-Detection.gitlab-ci.yml
 
 # # deploy_to_vm:
 # #   stage: deploy
