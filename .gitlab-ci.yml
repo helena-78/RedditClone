@@ -280,7 +280,7 @@ include:
 
 deploy-to-kubernetes:
   stage: deploy
-  image: alpine/helm:latest
+  image: lachlanevenson/k8s-helm:latest
   dependencies:
     - backend-container
     - frontend-container
