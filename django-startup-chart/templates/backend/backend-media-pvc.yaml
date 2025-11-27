@@ -1,0 +1,16 @@
+{{- if .Values.backend.storage.media.enabled -}}
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: backend-media-pvc
+  namespace: {{ .Values.global.namespace }}
+  labels:
+    {{- include "django-startup.backend.labels" . | nindent 4 }}
+spec:
+  accessModes:
+    - {{ .Values.backend.storage.media.accessMode }}
+  storageClassName: {{ .Values.backend.storage.media.storageClassName }}
+  resources:
+    requests:
+      storage: {{ .Values.backend.storage.media.size }}
+{{- end -}}

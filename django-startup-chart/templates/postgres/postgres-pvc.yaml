@@ -1,0 +1,16 @@
+{{- if .Values.postgres.storage.enabled -}}
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: postgres-pvc
+  namespace: {{ .Values.global.namespace }}
+  labels:
+    {{- include "django-startup.postgres.labels" . | nindent 4 }}
+spec:
+  accessModes:
+    - {{ .Values.postgres.storage.accessMode }}
+  storageClassName: {{ .Values.postgres.storage.storageClassName }}
+  resources:
+    requests:
+      storage: {{ .Values.postgres.storage.size }}
+{{- end -}}
