@@ -282,7 +282,6 @@ deploy-to-kubernetes:
   stage: deploy
   image: 
     name: alpine/helm:latest
-    pull_policy: always
   dependencies:
     - backend-container
     - frontend-container
