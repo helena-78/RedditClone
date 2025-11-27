@@ -1,0 +1,219 @@
+# Global settings
+global:
+  namespace: django-startup-staging
+
+# Environment
+environment: staging
+
+# Backend configuration
+backend:
+  name: backend-deployment
+  replicaCount: 1
+  image:
+    repository: registry.gitlab.cs.ut.ee/devops/teams/django-startup/successful-project/backend-new
+    tag: latest
+    pullPolicy: Always
+
+  service:
+    name: backend-service
+    type: ClusterIP
+    port: 8000
+    targetPort: 8000
+
+  resources:
+    requests:
+      memory: "256Mi"
+      cpu: "250m"
+    limits:
+      memory: "512Mi"
+      cpu: "500m"
+
+  autoscaling:
+    enabled: false
+    minReplicas: 1
+    maxReplicas: 3
+    targetCPUUtilizationPercentage: 80
+
+  probes:
+    liveness:
+      path: /healthz
+      initialDelaySeconds: 10
+      periodSeconds: 10
+    readiness:
+      path: /readyz
+      initialDelaySeconds: 5
+      periodSeconds: 5
+
+  storage:
+    media:
+      enabled: true
+      size: 3Gi
+      storageClassName: longhorn
+      accessMode: ReadWriteOnce
+
+  securityContext:
+    fsGroup: 1000
+
+# Frontend configuration
+frontend:
+  name: djst-frontend-deployment
+  replicaCount: 1
+  image:
+    repository: registry.gitlab.cs.ut.ee/devops/teams/django-startup/successful-project/frontend-new
+    tag: latest
+    pullPolicy: Always
+
+  service:
+    name: djst-frontend-service
+    type: ClusterIP
+    port: 3000
+    targetPort: 3000
+
+  resources:
+    requests:
+      memory: "128Mi"
+      cpu: "100m"
+    limits:
+      memory: "256Mi"
+      cpu: "200m"
+
+  autoscaling:
+    enabled: false
+    minReplicas: 1
+    maxReplicas: 3
+    targetCPUUtilizationPercentage: 80
+
+# PostgreSQL configuration
+postgres:
+  name: postgres
+  replicaCount: 1
+  image:
+    repository: postgres
+    tag: "15"
+    pullPolicy: IfNotPresent
+
+  service:
+    name: postgres
+    type: ClusterIP
+    port: 5432
+    targetPort: 5432
+
+  storage:
+    enabled: true
+    size: 5Gi
+    storageClassName: longhorn
+    accessMode: ReadWriteOnce
+
+  resources:
+    requests:
+      memory: "256Mi"
+      cpu: "250m"
+    limits:
+      memory: "512Mi"
+      cpu: "500m"
+
+  probes:
+    liveness:
+      initialDelaySeconds: 30
+      periodSeconds: 10
+    readiness:
+      initialDelaySeconds: 5
+      periodSeconds: 5
+
+# Redis configuration
+redis:
+  name: redis
+  replicaCount: 1
+  image:
+    repository: redis
+    tag: "7"
+    pullPolicy: IfNotPresent
+
+  service:
+    name: redis
+    type: ClusterIP
+    port: 6379
+    targetPort: 6379
+
+  resources:
+    requests:
+      memory: "128Mi"
+      cpu: "100m"
+    limits:
+      memory: "256Mi"
+      cpu: "200m"
+
+# ConfigMap
+config:
+  postgresDb: "redit-db"
+  postgresHost: "postgres"
+  postgresPort: "5432"
+  debug: "False"
+
+# Ingress configuration
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "86400"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "86400"
+    nginx.ingress.kubernetes.io/enable-websocket: "true"
+
+  host: djst-project.kubernetes.devops.cs.ut.ee
+
+  tls:
+    enabled: true
+    secretName: djst-project-tls
+
+  paths:
+    - path: /api
+      pathType: Prefix
+      service: backend-service
+      port: 8000
+    - path: /metrics
+      pathType: Prefix
+      service: backend-service
+      port: 8000
+    - path: /healthz
+      pathType: Prefix
+      service: backend-service
+      port: 8000
+    - path: /readyz
+      pathType: Prefix
+      service: backend-service
+      port: 8000
+    - path: /ws
+      pathType: Prefix
+      service: backend-service
+      port: 8000
+    - path: /media
+      pathType: Prefix
+      service: backend-service
+      port: 8000
+    - path: /
+      pathType: Prefix
+      service: djst-frontend-service
+      port: 3000
+
+# Prometheus monitoring
+monitoring:
+  enabled: true
+  serviceMonitor:
+    enabled: true
+    interval: 15s
+    scrapeTimeout: 10s
+
+# Network Policy
+networkPolicy:
+  enabled: true
+
+# Image pull secrets
+imagePullSecrets:
+  - name: gitlab-registry-secret
+
+# CI/CD RBAC
+cicd:
+  rbac:
+    enabled: true
+    serviceAccountName: cicd-serviceaccount
