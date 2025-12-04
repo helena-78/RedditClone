@@ -85,6 +85,7 @@ unit-tests:
     POSTGRES_PASSWORD: $POSTGRES_PASSWORD_SECRET
     POSTGRES_HOST_AUTH_METHOD: trust
     DATABASE_URL: "postgresql://postgres:postgres@postgres:5432/test_db"
+    SECRET_KEY: $DJANGO_SECRET_KEY
   before_script:
     - pip install -r requirements.txt
     - cd backend
@@ -321,7 +322,7 @@ deploy-to-kubernetes:
         --set secret.postgresUser="$POSTGRES_USER" \
         --set secret.postgresPassword="$POSTGRES_PASSWORD" \
         --set secret.secretKey="$DJANGO_SECRET_KEY" \
-        --cleanup-on-fail \
+        --atomic \
         --wait \
         --timeout=5m
 
