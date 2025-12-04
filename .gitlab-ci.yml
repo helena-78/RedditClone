@@ -83,6 +83,7 @@ unit-tests:
     POSTGRES_DB: test_db
     POSTGRES_USER: postgres
     POSTGRES_PASSWORD: $POSTGRES_PASSWORD_SECRET
+    POSTGRES_HOST: postgres
     POSTGRES_HOST_AUTH_METHOD: trust
     DATABASE_URL: "postgresql://postgres:postgres@postgres:5432/test_db"
     SECRET_KEY: $DJANGO_SECRET_KEY
