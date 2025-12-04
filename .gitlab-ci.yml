@@ -291,17 +291,23 @@ deploy-to-kubernetes:
     - kubectl config use-context user@kubernetes-cicd-serviceaccount
     # Label all existing recources for Helm management
     - |
-      for resource_type in pvc service deployment statefulset configmap secret ingress; do
-        for resource in $(kubectl get $resource_type -n django-startup-staging -o name 2>/dev/null || true); do
-          kubectl label $resource \
-            app.kubernetes.io/managed-by=Helm \
-            -n django-startup-staging --overwrite 2>/dev/null || true
-          kubectl annotate $resource \
-            meta.helm.sh/release-name=django-startup \
-            meta.helm.sh/release-namespace=django-startup-staging \
-            -n django-startup-staging --overwrite 2>/dev/null || true
-        done
-      done
+      NAMESPACE="django-startup-staging"
+      RELEASE_NAME="django-startup"
+      
+      kubectl get all,pvc,configmap,secret,ingress,networkpolicy,servicemonitor,rolebinding,role,serviceaccount \
+        -n $NAMESPACE -o name 2>/dev/null | \
+      xargs -I {} kubectl label {} \
+        app.kubernetes.io/managed-by=Helm \
+        -n $NAMESPACE --overwrite 2>/dev/null || true
+      
+      kubectl get all,pvc,configmap,secret,ingress,networkpolicy,servicemonitor,rolebinding,role,serviceaccount \
+        -n $NAMESPACE -o name 2>/dev/null | \
+      xargs -I {} kubectl annotate {} \
+        meta.helm.sh/release-name=$RELEASE_NAME \
+        meta.helm.sh/release-namespace=$NAMESPACE \
+        -n $NAMESPACE --overwrite 2>/dev/null || true
+      
+      echo "All resources labeled for Helm management"
 
   script:
     - echo "Deploying with Helm..."
