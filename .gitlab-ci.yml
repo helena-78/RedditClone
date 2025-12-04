@@ -87,6 +87,8 @@ unit-tests:
     POSTGRES_HOST_AUTH_METHOD: trust
     DATABASE_URL: "postgresql://postgres:postgres@postgres:5432/test_db"
     SECRET_KEY: $DJANGO_SECRET_KEY
+    REDIS_HOST: redis
+    REDIS_PORT: 6379
   before_script:
     - pip install -r requirements.txt
     - cd backend
