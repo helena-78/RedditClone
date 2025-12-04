@@ -297,8 +297,8 @@ deploy-to-kubernetes:
         --namespace django-startup-staging \
         --create-namespace \
         --values ./django-startup-chart/values.yaml \
-        --set image.backend.tag="$CI_COMMIT_SHORT_SHA" \
-        --set image.frontend.tag="$CI_COMMIT_SHORT_SHA" \
+        --set backend.image.tag="$CI_COMMIT_SHORT_SHA" \
+        --set frontend.image.tag="$CI_COMMIT_SHORT_SHA" \
         --set secret.postgresUser="$POSTGRES_USER" \
         --set secret.postgresPassword="$POSTGRES_PASSWORD" \
         --set secret.secretKey="$DJANGO_SECRET_KEY" \
