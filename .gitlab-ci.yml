@@ -289,15 +289,17 @@ deploy-to-kubernetes:
     - export KUBECONFIG="$KUBECONFIG_CONTENT"
     - helm version
     - kubectl config use-context user@kubernetes-cicd-serviceaccount
+    # Label all existing PVCs for Helm management
     - |
-      kubectl label pvc backend-media-pvc \
-        app.kubernetes.io/managed-by=Helm \
-        -n django-startup-staging --overwrite || true
-    - |
-      kubectl annotate pvc backend-media-pvc \
-        meta.helm.sh/release-name=django-startup \
-        meta.helm.sh/release-namespace=django-startup-staging \
-        -n django-startup-staging --overwrite || true
+      for pvc in $(kubectl get pvc -n django-startup-staging -o name); do
+        kubectl label $pvc \
+          app.kubernetes.io/managed-by=Helm \
+          -n django-startup-staging --overwrite || true
+        kubectl annotate $pvc \
+          meta.helm.sh/release-name=django-startup \
+          meta.helm.sh/release-namespace=django-startup-staging \
+          -n django-startup-staging --overwrite || true
+      done
 
   script:
     - echo "Deploying with Helm..."
