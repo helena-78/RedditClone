@@ -320,7 +320,7 @@ deploy-to-kubernetes:
         --set secret.postgresUser="$POSTGRES_USER" \
         --set secret.postgresPassword="$POSTGRES_PASSWORD" \
         --set secret.secretKey="$DJANGO_SECRET_KEY" \
-        --atomic \
+        --cleanup-on-fail \
         --wait \
         --timeout=5m
 
