@@ -1,4 +1,10 @@
-from prometheus_client import Counter, Histogram, Gauge, CollectorRegistry, generate_latest
+from prometheus_client import (
+    Counter,
+    Histogram,
+    Gauge,
+    CollectorRegistry,
+    generate_latest,
+)
 from django.db import connection
 import time
 
@@ -10,27 +16,27 @@ registry = CollectorRegistry()
 
 # 1. LATENCY - Request duration histogram
 request_latency = Histogram(
-    'http_request_duration_seconds',
-    'HTTP request latency in seconds',
-    ['method', 'endpoint', 'status'],
+    "http_request_duration_seconds",
+    "HTTP request latency in seconds",
+    ["method", "endpoint", "status"],
     registry=registry,
-    buckets=(0.01, 0.05, 0.1, 0.5, 1.0, 2.5, 5.0, 10.0)
+    buckets=(0.01, 0.05, 0.1, 0.5, 1.0, 2.5, 5.0, 10.0),
 )
 
 # 2. TRAFFIC - Request counter
 request_count = Counter(
-    'http_requests_total',
-    'Total number of HTTP requests',
-    ['method', 'endpoint', 'status'],
-    registry=registry
+    "http_requests_total",
+    "Total number of HTTP requests",
+    ["method", "endpoint", "status"],
+    registry=registry,
 )
 
 # 3. ERRORS - Error counter
 error_count = Counter(
-    'http_errors_total',
-    'Total number of HTTP errors',
-    ['method', 'endpoint', 'error_type'],
-    registry=registry
+    "http_errors_total",
+    "Total number of HTTP errors",
+    ["method", "endpoint", "error_type"],
+    registry=registry,
 )
 
 
@@ -38,28 +44,20 @@ error_count = Counter(
 
 # 4. BUSINESS METRIC - Total posts gauge
 total_posts = Gauge(
-    'app_posts_total',
-    'Total number of posts in the system',
-    registry=registry
+    "app_posts_total", "Total number of posts in the system", registry=registry
 )
 
 # Additional business metrics (optional but useful)
 total_users = Gauge(
-    'app_users_total',
-    'Total number of registered users',
-    registry=registry
+    "app_users_total", "Total number of registered users", registry=registry
 )
 
 posts_created_total = Counter(
-    'app_posts_created_total',
-    'Total number of posts created',
-    registry=registry
+    "app_posts_created_total", "Total number of posts created", registry=registry
 )
 
 users_registered_total = Counter(
-    'app_users_registered_total',
-    'Total number of users registered',
-    registry=registry
+    "app_users_registered_total", "Total number of users registered", registry=registry
 )
 
 

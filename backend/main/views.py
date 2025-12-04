@@ -48,30 +48,32 @@ class PostViewSet(viewsets.ModelViewSet):
 
         # Increment posts created counter
         posts_created_total.inc()
-        
+
         # Broadcast new post to WebSocket
         self.broadcast_new_post(serializer.instance)
-        
+
         headers = self.get_success_headers(serializer.data)
-        return Response(serializer.data, status=status.HTTP_201_CREATED, headers=headers)
+        return Response(
+            serializer.data, status=status.HTTP_201_CREATED, headers=headers
+        )
 
     def destroy(self, request, *args, **kwargs):
         """Delete a post and broadcast to WebSocket"""
         instance = self.get_object()
-        
+
         # Only the author can delete
         if instance.author != request.user:
             return Response(
-                {'error': 'You do not have permission to delete this post.'},
-                status=status.HTTP_403_FORBIDDEN
+                {"error": "You do not have permission to delete this post."},
+                status=status.HTTP_403_FORBIDDEN,
             )
-        
+
         post_id = instance.id
         self.perform_destroy(instance)
-        
+
         # Broadcast deletion to WebSocket
         self.broadcast_post_delete(post_id)
-        
+
         return Response(status=status.HTTP_204_NO_CONTENT)
 
     @action(detail=True, methods=["post"], permission_classes=[IsAuthenticated])
@@ -128,15 +130,15 @@ class PostViewSet(viewsets.ModelViewSet):
         """Broadcast new post creation to all connected WebSocket clients"""
         channel_layer = get_channel_layer()
         serializer = self.get_serializer(post)
-        
+
         try:
             async_to_sync(channel_layer.group_send)(
-                'post_posts',  # Must match room_group_name in consumer
+                "post_posts",  # Must match room_group_name in consumer
                 {
-                    'type': 'post_event',
-                    'event': 'new_post',
-                    'post': serializer.data,
-                }
+                    "type": "post_event",
+                    "event": "new_post",
+                    "post": serializer.data,
+                },
             )
             print(f"✅ Broadcasted new post: {post.id}")
         except Exception as e:
@@ -146,15 +148,15 @@ class PostViewSet(viewsets.ModelViewSet):
         """Broadcast post update (likes, dislikes, privacy) to WebSocket clients"""
         channel_layer = get_channel_layer()
         serializer = self.get_serializer(post)
-        
+
         try:
             async_to_sync(channel_layer.group_send)(
-                'post_posts',
+                "post_posts",
                 {
-                    'type': 'post_event',
-                    'event': 'post_update',
-                    'post': serializer.data,
-                }
+                    "type": "post_event",
+                    "event": "post_update",
+                    "post": serializer.data,
+                },
             )
             print(f"✅ Broadcasted post update: {post.id}")
         except Exception as e:
@@ -163,15 +165,15 @@ class PostViewSet(viewsets.ModelViewSet):
     def broadcast_post_delete(self, post_id):
         """Broadcast post deletion to WebSocket clients"""
         channel_layer = get_channel_layer()
-        
+
         try:
             async_to_sync(channel_layer.group_send)(
-                'post_posts',
+                "post_posts",
                 {
-                    'type': 'post_event',
-                    'event': 'post_delete',
-                    'post_id': post_id,
-                }
+                    "type": "post_event",
+                    "event": "post_delete",
+                    "post_id": post_id,
+                },
             )
             print(f"✅ Broadcasted post deletion: {post_id}")
         except Exception as e:
@@ -231,12 +233,12 @@ class ChangePasswordView(APIView):
             {"detail": "Password updated successfully."}, status=status.HTTP_200_OK
         )
 
+
 def metrics_view(request):
     """
     Expose Prometheus metrics at /metrics endpoint
     """
     metrics_data = get_metrics()
     return HttpResponse(
-        metrics_data,
-        content_type='text/plain; version=0.0.4; charset=utf-8'
+        metrics_data, content_type="text/plain; version=0.0.4; charset=utf-8"
     )

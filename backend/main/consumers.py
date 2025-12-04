@@ -5,20 +5,18 @@ from channels.generic.websocket import AsyncWebsocketConsumer
 from channels.db import database_sync_to_async
 from .models import Post  # Assuming you have a Post model
 
+
 class ChatConsumer(AsyncWebsocketConsumer):
     async def connect(self):
         """
         Called when a WebSocket connection is opened.
         Uses room_name from the URL (e.g., /ws/posts/).
         """
-        self.room_name = self.scope['url_route']['kwargs']['room_name']
-        self.room_group_name = 'post_posts'
+        self.room_name = self.scope["url_route"]["kwargs"]["room_name"]
+        self.room_group_name = "post_posts"
 
         # Join the group
-        await self.channel_layer.group_add(
-            self.room_group_name,
-            self.channel_name
-        )
+        await self.channel_layer.group_add(self.room_group_name, self.channel_name)
 
         await self.accept()
         print(f"WebSocket connected: {self.channel_name} joined {self.room_group_name}")
@@ -27,11 +25,10 @@ class ChatConsumer(AsyncWebsocketConsumer):
         """
         Called when the WebSocket closes.
         """
-        await self.channel_layer.group_discard(
-            self.room_group_name,
-            self.channel_name
+        await self.channel_layer.group_discard(self.room_group_name, self.channel_name)
+        print(
+            f"WebSocket disconnected: {self.channel_name} left {self.room_group_name}"
         )
-        print(f"WebSocket disconnected: {self.channel_name} left {self.room_group_name}")
 
     # Receive a message from WebSocket
     async def receive(self, text_data):
@@ -61,7 +58,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
                 "type": "post_event",  # maps to post_event method below
                 "event": "new_post",
                 "post": post_data,
-            }
+            },
         )
 
     async def broadcast_post_update(self, post_data):
@@ -74,7 +71,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
                 "type": "post_event",
                 "event": "post_update",
                 "post": post_data,
-            }
+            },
         )
 
     async def broadcast_post_delete(self, post_id):
@@ -87,7 +84,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
                 "type": "post_event",
                 "event": "post_delete",
                 "post_id": post_id,
-            }
+            },
         )
 
     # ===== Handlers for messages sent to the group =====

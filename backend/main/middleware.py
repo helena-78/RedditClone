@@ -16,11 +16,11 @@ class PrometheusMetricsMiddleware(MiddlewareMixin):
     def process_response(self, request, response):
         """Record metrics after the response is ready"""
         # Skip metrics endpoint itself to avoid recursion
-        if request.path == '/metrics':
+        if request.path == "/metrics":
             return response
 
         # Calculate request duration
-        if hasattr(request, '_start_time'):
+        if hasattr(request, "_start_time"):
             duration = time.time() - request._start_time
         else:
             duration = 0
@@ -31,26 +31,18 @@ class PrometheusMetricsMiddleware(MiddlewareMixin):
         status = response.status_code
 
         # Record latency
-        request_latency.labels(
-            method=method,
-            endpoint=endpoint,
-            status=status
-        ).observe(duration)
+        request_latency.labels(method=method, endpoint=endpoint, status=status).observe(
+            duration
+        )
 
         # Record request count
-        request_count.labels(
-            method=method,
-            endpoint=endpoint,
-            status=status
-        ).inc()
+        request_count.labels(method=method, endpoint=endpoint, status=status).inc()
 
         # Record errors (4xx and 5xx)
         if status >= 400:
-            error_type = 'client_error' if status < 500 else 'server_error'
+            error_type = "client_error" if status < 500 else "server_error"
             error_count.labels(
-                method=method,
-                endpoint=endpoint,
-                error_type=error_type
+                method=method, endpoint=endpoint, error_type=error_type
             ).inc()
 
         return response
@@ -61,9 +53,7 @@ class PrometheusMetricsMiddleware(MiddlewareMixin):
         endpoint = self._get_endpoint(request.path)
 
         error_count.labels(
-            method=method,
-            endpoint=endpoint,
-            error_type='exception'
+            method=method, endpoint=endpoint, error_type="exception"
         ).inc()
 
         return None
@@ -75,6 +65,7 @@ class PrometheusMetricsMiddleware(MiddlewareMixin):
         """
         # Simple normalization - replace numeric IDs
         import re
-        normalized = re.sub(r'/\d+/', '/{id}/', path)
-        normalized = re.sub(r'/\d+$', '/{id}', normalized)
+
+        normalized = re.sub(r"/\d+/", "/{id}/", path)
+        normalized = re.sub(r"/\d+$", "/{id}", normalized)
         return normalized
