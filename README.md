@@ -703,3 +703,195 @@ https://monitoring.kubernetes.devops.cs.ut.ee/d/ecpjzrt/django-startup-applicati
 
 ## Application Web Page Link
 https://djst-project.kubernetes.devops.cs.ut.ee/
+
+
+##
+ Templating & Infrastructure as Code (Week 13)
+
+###
+ Templating Choice
+
+**
+Tool:
+**
+ Helm
+**
+Reasoning:
+**
+
+We chose Helm over Kustomize for several key reasons:
+-
+ 
+**
+Atomic rollback support
+**
+ - Helm's 
+`--atomic`
+ flag automatically reverts failed deployments, which is critical for production stability
+-
+ 
+**
+Simpler secret injection
+**
+ - Helm's 
+`--set`
+ flags allow easy secret injection from CI/CD variables without committing sensitive data
+-
+ 
+**
+Built-in templating
+**
+ - Helm's Go templating provides powerful logic and value substitution out of the box
+-
+ 
+**
+Package management
+**
+ - Helm charts can be versioned and distributed as packages, making deployment reproducible
+**
+Usage:
+**
+
+Our Helm chart is structured as follows:
+```
+
+django-startup-chart/
+├── Chart.yaml          # Metadata (version 1.0.0)
+├── values.yaml         # Default configuration
+└── templates/ 
+    ├── backend       # Kubernetes manifests
+      ├── backend-deployment.yaml
+      ├── backend-media-pvc.yaml
+      ├── backend-service.yaml
+    ├── frontend
+      ├── frontend-deployment.yaml
+    ├── postgres
+      ├── postgres-deployment.yaml (StatefulSet)
+      ├── postgres-pvc.yaml
+      ├── postgres-service.yaml
+    ├── redis
+      ├── redis-service.yaml
+    ├── configmap.yaml
+    ├── secret.yaml
+    ├── ingress.yaml
+    └── network-policy.yaml
+```
+
+**Deployment command used in CI/CD:**
+
+```
+bash
+
+helm upgrade --install django-startup ./django-startup-chart/ 
+\
+
+  --namespace django-startup-staging 
+\
+
+  --values ./django-startup-chart/values.yaml 
+\
+
+  --set backend.image.tag
+=
+"
+$CI_COMMIT_SHORT_SHA
+"
+ 
+\
+
+  --set frontend.image.tag
+=
+"
+$CI_COMMIT_SHORT_SHA
+"
+ 
+\
+
+  --set secret.postgresUser
+=
+"
+$POSTGRES_USER
+"
+ 
+\
+
+  --set secret.postgresPassword
+=
+"
+$POSTGRES_PASSWORD
+"
+ 
+\
+
+  --set secret.secretKey
+=
+"
+$DJANGO_SECRET_KEY
+"
+ 
+\
+
+  --atomic 
+\
+
+  --wait 
+\
+
+  --timeout
+=
+5m
+
+```
+
+All configuration values (replicas, resources, image repositories) are parameterized in `values.yaml`, making it easy to maintain separate staging/production configurations.
+
+
+### Secret Management
+
+**Strategy:** Secrets are injected via CI/CD pipeline variables and never committed to Git.
+
+**Implementation:**
+- All sensitive values (database credentials, Django secret keys) are stored as GitLab CI/CD Variables (masked and protected)
+- During deployment, secrets are passed to Helm using  `--set` flags: 
+`--set secret.postgresPassword="$POSTGRES_PASSWORD"`
+- Helm generates a Kubernetes Secret resource from these values at deployment time
+- The `secret.yaml` template contains placeholders: `{{ .Values.secret.postgresPassword | quote }}`
+- `values.yaml` contains no actual secrets, only configuration structure
+
+**Security guarantees:**
+- No secrets in Git repository
+- Secrets only exist in GitLab CI/CD settings and Kubernetes cluster
+- Kubernetes Secrets are base64-encoded and RBAC-protected
+- Pipeline logs mask secret values automatically
+
+
+### Statelessness
+
+**File Storage:**
+
+- Media files (user uploads, images) are stored on a Longhorn PersistentVolumeClaim with `ReadWriteMany` access mode
+- PVC spec: 3Gi storage, mounted at `/app/media`in backend pods
+- Multiple backend replicas can write to the same volume simultaneously
+- Files persist across pod deletions and restarts
+
+
+**Database:**
+
+PostgreSQL runs as a Kubernetes StatefulSet.
+
+- Data is stored on a Longhorn PVC(5Gi, `ReadWriteOnce`) mounted at `/var/lib/postgresql/data`
+- StatefulSet ensures stable pod identity (`postgres-0`) and ordered startup/shutdown
+- PVC remains attached to the same StatefulSet pod even after pod deletion
+- Database data persists across pod failures and cluster restarts
+
+**Session Storage:**
+- Sessions are stored in Redis (in-memory data store)
+- Redis runs as a Kubernetes Deployment with ClusterIP service
+- Django Channels uses Redis for WebSocket channel layers
+
+**Stateless confirmation:**
+- No data stored in container filesystem (ephemeral)
+- Database survives pod deletion (StatefulSet + PVC)
+- Media files survive pod deletion (ReadWriteMany PVC)
+- Application pods can be killed and recreated without data loss
+- Ready for horizontal scaling and chaos engineering
