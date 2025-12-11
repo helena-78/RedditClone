@@ -355,7 +355,6 @@ deploy-to-production:
     - kubectl apply -f production-rbac.yaml
     - echo "Waiting for RBAC to propagate..."
     - sleep 3
-
     - echo "Verifying RBAC permissions..."
     - kubectl auth can-i list secrets --namespace=django-startup-prod --as=system:serviceaccount:django-startup-staging:cicd-serviceaccount || echo "Warning: RBAC check failed"
 
