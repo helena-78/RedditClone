@@ -781,66 +781,17 @@ django-startup-chart/
 
 ```
 bash
-
-helm upgrade --install django-startup ./django-startup-chart/ 
-\
-
-  --namespace django-startup-staging 
-\
-
-  --values ./django-startup-chart/values.yaml 
-\
-
-  --set backend.image.tag
-=
-"
-$CI_COMMIT_SHORT_SHA
-"
- 
-\
-
-  --set frontend.image.tag
-=
-"
-$CI_COMMIT_SHORT_SHA
-"
- 
-\
-
-  --set secret.postgresUser
-=
-"
-$POSTGRES_USER
-"
- 
-\
-
-  --set secret.postgresPassword
-=
-"
-$POSTGRES_PASSWORD
-"
- 
-\
-
-  --set secret.secretKey
-=
-"
-$DJANGO_SECRET_KEY
-"
- 
-\
-
-  --atomic 
-\
-
-  --wait 
-\
-
-  --timeout
-=
-5m
-
+helm upgrade --install django-startup ./django-startup-chart/ \
+  --namespace django-startup-staging \
+  --values ./django-startup-chart/values.yaml \
+  --set backend.image.tag="$CI_COMMIT_SHORT_SHA" \
+  --set frontend.image.tag="$CI_COMMIT_SHORT_SHA" \
+  --set secret.postgresUser="$POSTGRES_USER" \
+  --set secret.postgresPassword="$POSTGRES_PASSWORD" \
+  --set secret.secretKey="$DJANGO_SECRET_KEY" \
+  --atomic \
+  --wait \
+  --timeout=5m
 ```
 
 All configuration values (replicas, resources, image repositories) are parameterized in `values.yaml`, making it easy to maintain separate staging/production configurations.
