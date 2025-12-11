@@ -49,7 +49,7 @@ backend:
       enabled: true
       size: 3Gi
       storageClassName: longhorn
-      accessMode: ReadWriteOnce
+      accessMode: ReadWriteMany
 
   securityContext:
     fsGroup: 1000
