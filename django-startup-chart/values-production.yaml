@@ -215,5 +215,5 @@ imagePullSecrets:
 # CI/CD RBAC
 cicd:
   rbac:
-    enabled: true
+    enabled: false
     serviceAccountName: cicd-serviceaccount
