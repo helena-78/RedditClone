@@ -353,13 +353,6 @@ deploy-to-production:
 
     # Label all existing resources for Helm management
     - |
-      - echo "Applying production RBAC..."
-      - kubectl apply -f production-rbac.yaml
-      - echo "Waiting for RBAC to propagate..."
-      - sleep 3
-      - echo "Verifying RBAC permissions..."
-      - kubectl auth can-i list secrets --namespace=django-startup-prod --as=system:serviceaccount:django-startup-staging:cicd-serviceaccount || echo "Warning: RBAC check failed"
-
       NAMESPACE="django-startup-prod"
       RELEASE_NAME="django-startup-prod"
       
