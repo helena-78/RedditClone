@@ -753,8 +753,7 @@ Usage:
 **
 
 Our Helm chart is structured as follows:
-```
-
+```bash
 django-startup-chart/
 ├── Chart.yaml          # Metadata (version 1.0.0)
 ├── values.yaml         # Default configuration
@@ -779,8 +778,7 @@ django-startup-chart/
 
 **Deployment command used in CI/CD:**
 
-```
-bash
+```bash
 helm upgrade --install django-startup ./django-startup-chart/ \
   --namespace django-startup-staging \
   --values ./django-startup-chart/values.yaml \
