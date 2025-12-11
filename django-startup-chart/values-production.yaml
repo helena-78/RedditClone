@@ -1,0 +1,219 @@
+# Global settings
+global:
+  namespace: django-startup-prod
+
+environment: production
+
+# Backend configuration
+backend:
+  name: backend-deployment
+  replicaCount: 2  # 2 replicas for high availability
+  image:
+    repository: registry.gitlab.cs.ut.ee/devops/teams/django-startup/successful-project/backend-new
+    tag: latest
+    pullPolicy: IfNotPresent  # Use cached images when possible
+
+  service:
+    name: backend-service
+    type: ClusterIP
+    port: 8000
+    targetPort: 8000
+
+  resources:
+    requests:
+      memory: "512Mi"  # More resources
+      cpu: "500m"
+    limits:
+      memory: "1Gi"  # Higher limits
+      cpu: "1000m"
+
+  autoscaling:
+    enabled: true  # Enable autoscaling
+    minReplicas: 2
+    maxReplicas: 5
+    targetCPUUtilizationPercentage: 70
+
+  probes:
+    liveness:
+      path: /healthz
+      initialDelaySeconds: 15  # More conservative delays
+      periodSeconds: 10
+    readiness:
+      path: /readyz
+      initialDelaySeconds: 10
+      periodSeconds: 5
+
+  storage:
+    media:
+      enabled: true
+      size: 10Gi  # More storage
+      storageClassName: longhorn
+      accessMode: ReadWriteMany
+
+  securityContext:
+    fsGroup: 1000
+
+# Frontend configuration
+frontend:
+  name: djst-frontend-deployment
+  replicaCount: 2  # 2 replicas
+  image:
+    repository: registry.gitlab.cs.ut.ee/devops/teams/django-startup/successful-project/frontend-new
+    tag: latest
+    pullPolicy: IfNotPresent
+
+  service:
+    name: djst-frontend-service
+    type: ClusterIP
+    port: 3000
+    targetPort: 3000
+
+  resources:
+    requests:
+      memory: "256Mi"  # More resources
+      cpu: "200m"
+    limits:
+      memory: "512Mi"
+      cpu: "400m"
+
+  autoscaling:
+    enabled: true  # Enable autoscaling
+    minReplicas: 2
+    maxReplicas: 5
+    targetCPUUtilizationPercentage: 70
+
+# PostgreSQL configuration
+postgres:
+  name: postgres
+  replicaCount: 1
+  image:
+    repository: postgres
+    tag: "15"
+    pullPolicy: IfNotPresent
+
+  service:
+    name: postgres
+    type: ClusterIP
+    port: 5432
+    targetPort: 5432
+
+  storage:
+    enabled: true
+    size: 20Gi  # More storage
+    storageClassName: longhorn
+    accessMode: ReadWriteOnce
+
+  resources:
+    requests:
+      memory: "512Mi"  # More resources
+      cpu: "500m"
+    limits:
+      memory: "1Gi"
+      cpu: "1000m"
+
+  probes:
+    liveness:
+      initialDelaySeconds: 30
+      periodSeconds: 10
+    readiness:
+      initialDelaySeconds: 10
+      periodSeconds: 5
+
+# Redis configuration
+redis:
+  name: redis
+  replicaCount: 1
+  image:
+    repository: redis
+    tag: "7"
+    pullPolicy: IfNotPresent
+
+  service:
+    name: redis
+    type: ClusterIP
+    port: 6379
+    targetPort: 6379
+
+  resources:
+    requests:
+      memory: "256Mi"  # More resources
+      cpu: "200m"
+    limits:
+      memory: "512Mi"
+      cpu: "400m"
+
+# ConfigMap
+config:
+  postgresDb: "redit-db-prod"  # Different database name
+  postgresHost: "postgres"
+  postgresPort: "5432"
+  debug: "False"
+
+# Ingress configuration
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "86400"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "86400"
+    nginx.ingress.kubernetes.io/enable-websocket: "true"
+    nginx.ingress.kubernetes.io/rate-limit: "100"  # Add rate limiting
+
+  host: djst-project-prod.kubernetes.devops.cs.ut.ee  # Production: Different hostname
+
+  tls:
+    enabled: true
+    secretName: djst-project-prod-tls  # Different TLS secret
+
+  paths:
+    - path: /api
+      pathType: Prefix
+      service: backend-service
+      port: 8000
+    - path: /metrics
+      pathType: Prefix
+      service: backend-service
+      port: 8000
+    - path: /healthz
+      pathType: Prefix
+      service: backend-service
+      port: 8000
+    - path: /readyz
+      pathType: Prefix
+      service: backend-service
+      port: 8000
+    - path: /ws
+      pathType: Prefix
+      service: backend-service
+      port: 8000
+    - path: /media
+      pathType: Prefix
+      service: backend-service
+      port: 8000
+    - path: /
+      pathType: Prefix
+      service: djst-frontend-service
+      port: 3000
+
+# Prometheus monitoring
+monitoring:
+  enabled: true
+  serviceMonitor:
+    enabled: true
+    interval: 15s
+    scrapeTimeout: 10s
+
+# Network Policy
+networkPolicy:
+  enabled: true
+
+# Image pull secrets
+imagePullSecrets:
+  - name: gitlab-registry-secret
+
+# CI/CD RBAC
+cicd:
+  rbac:
+    enabled: false
+    serviceAccountName: cicd-serviceaccount

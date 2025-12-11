@@ -337,3 +337,62 @@ deploy-to-kubernetes:
     name: staging
     kubernetes:
       namespace: django-startup-staging
+
+
+deploy-to-production:
+  stage: deploy
+  image:
+    name: alpine/k8s:1.28.3
+  dependencies:
+    - backend-container
+    - frontend-container
+  before_script:
+    - export KUBECONFIG="$KUBECONFIG_CONTENT"
+    - helm version
+    - kubectl config use-context user@kubernetes-cicd-serviceaccount
+    # Label all existing resources for Helm management
+    - |
+      NAMESPACE="django-startup-prod"
+      RELEASE_NAME="django-startup-prod"
+      
+      kubectl get all,pvc,configmap,secret,ingress,networkpolicy,servicemonitor,rolebinding,role,serviceaccount \
+        -n $NAMESPACE -o name 2>/dev/null | \
+      xargs -I {} kubectl label {} \
+        app.kubernetes.io/managed-by=Helm \
+        -n $NAMESPACE --overwrite 2>/dev/null || true
+      
+      kubectl get all,pvc,configmap,secret,ingress,networkpolicy,servicemonitor,rolebinding,role,serviceaccount \
+        -n $NAMESPACE -o name 2>/dev/null | \
+      xargs -I {} kubectl annotate {} \
+        meta.helm.sh/release-name=$RELEASE_NAME \
+        meta.helm.sh/release-namespace=$NAMESPACE \
+        -n $NAMESPACE --overwrite 2>/dev/null || true
+      
+      echo "All production resources labeled for Helm management"
+
+  script:
+    - echo "Deploying to PRODUCTION..."
+    - |
+      helm upgrade --install django-startup-prod ./django-startup-chart/ \
+        --namespace django-startup-prod \
+        --create-namespace \
+        --values ./django-startup-chart/values-production.yaml \
+        --set backend.image.tag="$CI_COMMIT_SHORT_SHA" \
+        --set frontend.image.tag="$CI_COMMIT_SHORT_SHA" \
+        --set secret.postgresUser="$POSTGRES_USER_PROD" \
+        --set secret.postgresPassword="$POSTGRES_PASSWORD_PROD" \
+        --set secret.secretKey="$DJANGO_SECRET_KEY_PROD" \
+        --atomic \
+        --wait \
+        --timeout=10m
+
+  only:
+    - main
+
+  when: manual  # Requires manual approval
+
+  environment:
+    name: production
+    url: https://djst-project-prod.kubernetes.devops.cs.ut.ee
+    kubernetes:
+      namespace: django-startup-prod
