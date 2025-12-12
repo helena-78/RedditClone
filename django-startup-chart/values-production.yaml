@@ -46,7 +46,7 @@ backend:
   storage:
     media:
       enabled: true
-      size: 10Gi  # More storage
+      size: 5Gi
       storageClassName: longhorn
       accessMode: ReadWriteMany
 
@@ -99,7 +99,7 @@ postgres:
 
   storage:
     enabled: true
-    size: 20Gi  # More storage
+    size: 10Gi
     storageClassName: longhorn
     accessMode: ReadWriteOnce
 
