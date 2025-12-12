@@ -350,12 +350,6 @@ deploy-to-production:
     - export KUBECONFIG="$KUBECONFIG_CONTENT"
     - helm version
     - kubectl config use-context user@kubernetes-cicd-serviceaccount
-    - echo "Applying production RBAC..."
-    - kubectl apply -f ./django-startup-chart/templates/production-rbac.yaml
-    - echo "Waiting for RBAC to propagate..."
-    - sleep 5
-    - echo "Verifying RBAC permissions..."
-    - kubectl auth can-i list secrets --namespace=django-startup-prod --as=system:serviceaccount:django-startup-staging:cicd-serviceaccount || echo "Warning RBAC check failed but continuing"
     # Label all existing resources for Helm management
     - |
       NAMESPACE="django-startup-prod"
@@ -387,7 +381,7 @@ deploy-to-production:
         --set frontend.image.tag="$CI_COMMIT_SHORT_SHA" \
         --set secret.postgresUser="$POSTGRES_USER_PROD" \
         --set secret.postgresPassword="$POSTGRES_PASSWORD_PROD" \
-        --set secret.secretKey="$DJANGO_SECRET_KEY_PROD" \
+        --set secret.secretKey="$DJANGO_SECRET_KEY" \
         --atomic \
         --wait \
         --timeout=10m
