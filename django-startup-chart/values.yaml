@@ -54,6 +54,9 @@ backend:
       storageClassName: longhorn
       accessMode: ReadWriteMany
 
+  affinity:
+    enabled: true
+
   securityContext:
     fsGroup: 1000
 
@@ -79,6 +82,9 @@ frontend:
     limits:
       memory: "256Mi"
       cpu: "200m"
+
+  affinity:
+    enabled: true
 
   autoscaling:
     enabled: false

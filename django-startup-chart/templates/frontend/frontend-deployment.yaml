@@ -16,6 +16,20 @@ spec:
         app: djst-frontend
         {{- include "django-startup.selectorLabels" . | nindent 8 }}
     spec:
+      {{- if .Values.frontend.affinity.enabled }}
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                labelSelector:
+                  matchExpressions:
+                    - key: app
+                      operator: In
+                      values:
+                        - djst-frontend
+                topologyKey: kubernetes.io/hostname
+        {{- end }}
       containers:
         - name: frontend
           image: "{{ .Values.frontend.image.repository }}:{{ .Values.frontend.image.tag }}"

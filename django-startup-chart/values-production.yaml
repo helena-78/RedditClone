@@ -27,6 +27,9 @@ backend:
       memory: "1Gi"  # Higher limits
       cpu: "1000m"
 
+  affinity:
+    enabled: true
+
   autoscaling:
     enabled: true  # Enable autoscaling
     minReplicas: 2
@@ -78,6 +81,9 @@ frontend:
     limits:
       memory: "512Mi"
       cpu: "400m"
+
+  affinity:
+    enabled: true
 
   autoscaling:
     enabled: true  # Enable autoscaling

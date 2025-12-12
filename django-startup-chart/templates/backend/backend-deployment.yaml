@@ -22,6 +22,20 @@ spec:
       securityContext:
         fsGroup: {{ .Values.backend.securityContext.fsGroup }}
       {{- end }}
+      {{- if .Values.backend.affinity.enabled }}
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                labelSelector:
+                  matchExpressions:
+                    - key: app
+                      operator: In
+                      values:
+                        - backend
+                topologyKey: kubernetes.io/hostname
+      {{- end }}
       initContainers:
         - name: django-migrate
           image: "{{ .Values.backend.image.repository }}:{{ .Values.backend.image.tag }}"
