@@ -982,3 +982,103 @@ Production uses cross-namespace RBAC to allow the staging ServiceAccount to depl
   - `--wait`: Wait for resources to be ready
   - Different timeouts (5m staging, 10m production)
 
+
+# Automatic Scaling
+
+## Implementation
+
+We use **KEDA** (Kubernetes Event Driven Autoscaler) for automatic scaling of the backend deployment.
+
+### Technology Choice
+
+**KEDA over HPA:**
+- Supports custom metrics from Prometheus
+- More flexible than CPU/memory-based HPA
+- Event-driven scaling based on actual application load
+- Easy to configure low thresholds for demonstration
+
+## Configuration
+
+### Backend Autoscaling
+
+**Staging:**
+```yaml
+minReplicas: 1
+maxReplicas: 5
+targetRequestsPerSecond: "5"
+pollingInterval: 30s
+cooldownPeriod: 60s
+```
+
+**Production:** (only 1 req/s to easily demonstrate)
+```yaml
+minReplicas: 2
+maxReplicas: 5
+targetRequestsPerSecond: "1"
+pollingInterval: 30s
+cooldownPeriod: 300s
+```
+
+### Prometheus Metrics
+
+**Metric used:** `http_requests_total`
+
+**Query:**
+```promql
+sum(rate(http_requests_total{namespace="<namespace>", endpoint!~"/healthz|/readyz"}[1m]))
+```
+
+This query calculates HTTP requests per second, excluding health check endpoints to measure actual application traffic.
+
+## Scaled Deployments
+
+### Backend Deployment
+
+**Why backend?**
+- Handles HTTP API traffic (horizontally scalable)
+- Stateless application (can add/remove replicas safely)
+- Exports Prometheus metrics for request rate monitoring
+- Most likely to experience variable load
+
+**Why not others?**
+- **Frontend:** Low resource usage, rarely needs scaling
+- **PostgreSQL:** Stateful, requires different scaling approach (vertical or read replicas)
+- **Redis:** In-memory cache, would need data replication strategy
+
+## Testing Results
+
+**Test scenario:**
+- Generated 5 requests/second load for 2 minutes
+- Threshold: 1 req/s (production)
+
+**Observed behavior:**
+1. Initial state: 2 replicas (minReplicas)
+2. Under load: Scaled to 4 replicas within 2 minutes
+3. Load stopped: Maintained 4 replicas during 5-minute cooldown period
+4. After cooldown: Gradually scaled down to 2 replicas (minReplicas)
+
+**Timeline:**
+```
+00:00  2 replicas (stable)
+02:00  4 replicas (scaled up)
+07:00  3 replicas (cooldown complete, scaling down)
+12:00  2 replicas (returned to minimum)
+```
+
+The cooldown period prevents rapid scaling oscillations and ensures stable operation.
+
+## Technical Details
+
+**KEDA ScaledObject:**
+- Created via Helm template: `backend-scaledobject.yaml`
+- Automatically creates HPA resource
+- Managed by KEDA operator in `keda` namespace
+
+**RBAC Requirements:**
+- ServiceAccount requires permissions for `keda.sh` API group
+- Added `scaledobjects`, `scaledjobs`, `triggerauthentications` resources to CI/CD Role
+
+**Prometheus Integration:**
+- Address: `http://prometheus-stack-kube-prom-prometheus.prometheus-stack.svc.cluster.local:9090`
+- Metrics scraped via ServiceMonitor every 15 seconds
+- KEDA queries Prometheus every 30 seconds (pollingInterval)
