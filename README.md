@@ -844,3 +844,171 @@ PostgreSQL runs as a Kubernetes StatefulSet.
 - Media files survive pod deletion (ReadWriteMany PVC)
 - Application pods can be killed and recreated without data loss
 - Ready for horizontal scaling and chaos engineering
+
+
+# Production Deployment
+
+## How do your staging and production environments differ?
+
+Our staging and production environments use separate Helm values files with different configurations:
+
+### Key Differences
+
+| Configuration | Staging | Production |
+|--------------|---------|------------|
+| **Namespace** | `django-startup-staging` | `django-startup-prod` |
+| **Replicas** | 1 (backend/frontend) | 2 (high availability) |
+| **Autoscaling** | Disabled | Enabled (2-5 replicas) |
+| **Resources** | 256Mi/512Mi memory | 512Mi/1Gi memory (2x larger) |
+| **Storage** | PostgreSQL: 5Gi, Media: 3Gi | PostgreSQL: 10Gi, Media: 5Gi |
+| **Hostname** | `djst-project.kubernetes.devops.cs.ut.ee` | `djst-project-prod.kubernetes.devops.cs.ut.ee` |
+| **Database** | `redit-db` | `redit-db-prod` |
+| **Image Pull Policy** | `Always` | `IfNotPresent` (cached) |
+| **Rate Limiting** | None | 100 requests/second |
+| **Deployment** | Automatic on push | Manual approval required |
+| **Secrets** | Staging credentials | Separate production credentials |
+
+### Configuration Files
+- **Staging:** `values.yaml`
+- **Production:** `values-production.yaml`
+
+---
+
+## Deploy of the different configurations
+
+Both environments use Helm for deployment via GitLab CI/CD pipeline with different strategies:
+
+### Staging Deployment (Automatic)
+
+```yaml
+deploy-to-staging:
+  stage: deploy
+  image: alpine/k8s:1.28.3
+    stage: deploy
+  image: 
+    name: alpine/k8s:1.28.3
+  dependencies:
+    - backend-container
+    - frontend-container
+  before_script:
+    - export KUBECONFIG="$KUBECONFIG_CONTENT"
+    - helm version
+    - kubectl config use-context user@kubernetes-cicd-serviceaccount
+    - |
+      NAMESPACE="django-startup-staging"
+      RELEASE_NAME="django-startup"
+      
+      kubectl get all,pvc,configmap,secret,ingress,networkpolicy,servicemonitor,rolebinding,role,serviceaccount \
+        -n $NAMESPACE -o name 2>/dev/null | \
+      xargs -I {} kubectl label {} \
+        app.kubernetes.io/managed-by=Helm \
+        -n $NAMESPACE --overwrite 2>/dev/null || true
+      
+      kubectl get all,pvc,configmap,secret,ingress,networkpolicy,servicemonitor,rolebinding,role,serviceaccount \
+        -n $NAMESPACE -o name 2>/dev/null | \
+      xargs -I {} kubectl annotate {} \
+        meta.helm.sh/release-name=$RELEASE_NAME \
+        meta.helm.sh/release-namespace=$NAMESPACE \
+        -n $NAMESPACE --overwrite 2>/dev/null || true
+      
+      echo "All resources labeled for Helm management"
+  script:
+    - helm upgrade --install django-startup ./django-startup-chart/ \
+        --namespace django-startup-staging \
+        --values ./django-startup-chart/values.yaml \
+        --set backend.image.tag="$CI_COMMIT_SHORT_SHA" \
+        --set frontend.image.tag="$CI_COMMIT_SHORT_SHA" \
+        --set secret.postgresUser="$POSTGRES_USER" \
+        --set secret.postgresPassword="$POSTGRES_PASSWORD" \
+        --set secret.secretKey="$DJANGO_SECRET_KEY" \
+        --atomic --wait --timeout=5m
+  only:
+    - main
+  environment:
+    name: staging
+    kubernetes:
+      namespace: django-startup-staging
+```
+
+**Triggers:** Automatically on every push to `main` branch
+
+### Production Deployment (Manual)
+
+```yaml
+deploy-to-production:
+  stage: deploy
+  image: alpine/k8s:1.28.3
+    stage: deploy
+  image:
+    name: alpine/k8s:1.28.3
+  dependencies:
+    - backend-container
+    - frontend-container
+  before_script:
+    - export KUBECONFIG="$KUBECONFIG_CONTENT"
+    - helm version
+    - kubectl config use-context user@kubernetes-cicd-serviceaccount
+    # Label all existing resources for Helm management
+    - |
+      NAMESPACE="django-startup-prod"
+      RELEASE_NAME="django-startup-prod"
+      
+      kubectl get all,pvc,configmap,secret,ingress,networkpolicy,servicemonitor,rolebinding,role,serviceaccount \
+        -n $NAMESPACE -o name 2>/dev/null | \
+      xargs -I {} kubectl label {} \
+        app.kubernetes.io/managed-by=Helm \
+        -n $NAMESPACE --overwrite 2>/dev/null || true
+      
+      kubectl get all,pvc,configmap,secret,ingress,networkpolicy,servicemonitor,rolebinding,role,serviceaccount \
+        -n $NAMESPACE -o name 2>/dev/null | \
+      xargs -I {} kubectl annotate {} \
+        meta.helm.sh/release-name=$RELEASE_NAME \
+        meta.helm.sh/release-namespace=$NAMESPACE \
+        -n $NAMESPACE --overwrite 2>/dev/null || true
+      
+      echo "All production resources labeled for Helm management"
+  script:
+    - helm upgrade --install django-startup-prod ./django-startup-chart/ \
+        --namespace django-startup-prod \
+        --values ./django-startup-chart/values-production.yaml \
+        --set backend.image.tag="$CI_COMMIT_SHORT_SHA" \
+        --set frontend.image.tag="$CI_COMMIT_SHORT_SHA" \
+        --set secret.postgresUser="$POSTGRES_USER_PROD" \
+        --set secret.postgresPassword="$POSTGRES_PASSWORD_PROD" \
+        --set secret.secretKey="$DJANGO_SECRET_KEY" \
+        --atomic --wait --timeout=10m
+  when: manual  
+  only:
+    - main
+  environment:
+    name: production
+    url: https://djst-project-prod.kubernetes.devops.cs.ut.ee
+    kubernetes:
+      namespace: django-startup-prod
+```
+
+**Triggers:** Manual approval required in GitLab UI
+
+### Deployment Flow
+
+1. **Container Build:** Both backend and frontend images are built with commit SHA tags
+2. **Staging Deploy:** Automatically deploys to staging namespace using `values.yaml`
+3. **Production Deploy:** Pauses for manual approval, then deploys to production namespace using `values-production.yaml`
+
+### RBAC Configuration
+
+Production uses cross-namespace RBAC to allow the staging ServiceAccount to deploy to production:
+
+- **File:** `production-rbac.yaml` (applied manually)
+- **Grants:** CI/CD ServiceAccount from staging namespace permissions in production namespace
+- **Resources:** Pods, deployments, services, secrets, PVCs, ingresses, etc.
+
+### Helm Release Management
+
+- **Staging release:** `django-startup`
+- **Production release:** `django-startup-prod`
+- **Flags used:**
+  - `--atomic`: Rollback on failure
+  - `--wait`: Wait for resources to be ready
+  - Different timeouts (5m staging, 10m production)
+
