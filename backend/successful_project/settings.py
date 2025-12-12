@@ -85,7 +85,8 @@ CORS_ALLOWED_ORIGINS = [
     "https://django-startup-okk.cloud.ut.ee",
     "http://localhost:51628",
     "http://djst-project.kubernetes.devops.cs.ut.ee",
-    "https://djst-project.kubernetes.devops.cs.ut.ee"
+    "https://djst-project.kubernetes.devops.cs.ut.ee",
+    'https://djst-project-prod.kubernetes.devops.cs.ut.ee'
 ]
 
 
