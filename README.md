@@ -1082,3 +1082,44 @@ The cooldown period prevents rapid scaling oscillations and ensures stable opera
 - Address: `http://prometheus-stack-kube-prom-prometheus.prometheus-stack.svc.cluster.local:9090`
 - Metrics scraped via ServiceMonitor every 15 seconds
 - KEDA queries Prometheus every 30 seconds (pollingInterval)
+
+
+# Affinity and Topology Constraints
+
+### Current State
+
+Our pods are already distributed across different nodes:
+
+**Backend (2 replicas):**
+- `backend-deployment-xxx-47cn6` → `do-worker1`
+- `backend-deployment-xxx-48zql` → `do-worker9`
+
+**Frontend (2 replicas):**
+- `djst-frontend-deployment-xxx-jcc76` → `do-worker3`
+- `djst-frontend-deployment-xxx-srq6m` → `do-worker7`
+
+**Result:** If one node fails, the application remains online because pods 
+are running on different nodes.
+
+### Implementation
+
+Kubernetes scheduler automatically distributes pods across available nodes 
+when sufficient resources are available. Our 2-replica configuration for 
+both backend and frontend ensures high availability.
+
+For explicit control, we added Pod Anti-Affinity rules for backend and frontend deployments to guarantee 
+pod distribution:
+```yaml
+affinity:
+  podAntiAffinity:
+    preferredDuringSchedulingIgnoredDuringExecution:
+      - weight: 100
+        podAffinityTerm:
+          labelSelector:
+            matchExpressions:
+              - key: app
+                operator: In
+                values:
+                  - backend  # or djst-frontend in case of frontend app
+          topologyKey: kubernetes.io/hostname
+```
