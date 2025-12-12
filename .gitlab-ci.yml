@@ -375,7 +375,6 @@ deploy-to-production:
     - |
       helm upgrade --install django-startup-prod ./django-startup-chart/ \
         --namespace django-startup-prod \
-        --create-namespace \
         --values ./django-startup-chart/values-production.yaml \
         --set backend.image.tag="$CI_COMMIT_SHORT_SHA" \
         --set frontend.image.tag="$CI_COMMIT_SHORT_SHA" \
