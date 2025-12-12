@@ -210,7 +210,7 @@ networkPolicy:
 
 # Image pull secrets
 imagePullSecrets:
-  - name: gitlab-registry-secret
+  - name: gitlab-registry-secret-prod
 
 # CI/CD RBAC
 cicd:
