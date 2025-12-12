@@ -1,0 +1,24 @@
+{{- if .Values.backend.autoscaling.enabled -}}
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: {{ .Values.backend.name }}-scaledobject
+  namespace: {{ .Values.global.namespace }}
+  labels:
+    {{- include "django-startup.backend.labels" . | nindent 4 }}
+spec:
+  scaleTargetRef:
+    name: {{ .Values.backend.name }}
+  minReplicaCount: {{ .Values.backend.autoscaling.minReplicas }}
+  maxReplicaCount: {{ .Values.backend.autoscaling.maxReplicas }}
+  pollingInterval: {{ .Values.backend.autoscaling.pollingInterval | default 30 }}
+  cooldownPeriod: {{ .Values.backend.autoscaling.cooldownPeriod | default 300 }}
+  triggers:
+    - type: prometheus
+      metadata:
+        serverAddress: {{ .Values.backend.autoscaling.prometheusAddress }}
+        metricName: http_requests_per_second
+        query: |
+          sum(rate(http_requests_total{namespace="{{ .Values.global.namespace }}", endpoint!~"/healthz|/readyz"}[1m]))
+        threshold: "{{ .Values.backend.autoscaling.targetRequestsPerSecond }}"
+{{- end -}}

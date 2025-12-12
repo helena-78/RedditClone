@@ -29,10 +29,13 @@ backend:
       cpu: "500m"
 
   autoscaling:
-    enabled: false
+    enabled: true  # Enable KEDA autoscaling
     minReplicas: 1
-    maxReplicas: 3
-    targetCPUUtilizationPercentage: 80
+    maxReplicas: 5
+    targetRequestsPerSecond: "5"
+    pollingInterval: 30  # Check metrics every 30 seconds
+    cooldownPeriod: 60  # Wait 60 seconds before scaling down
+    prometheusAddress: http://prometheus-stack-kube-prom-prometheus.prometheus-stack.svc.cluster.local:9090
 
   probes:
     liveness:

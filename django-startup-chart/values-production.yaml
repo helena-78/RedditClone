@@ -31,7 +31,10 @@ backend:
     enabled: true  # Enable autoscaling
     minReplicas: 2
     maxReplicas: 5
-    targetCPUUtilizationPercentage: 70
+    targetRequestsPerSecond: "1"
+    pollingInterval: 30
+    cooldownPeriod: 300
+    prometheusAddress: http://prometheus-stack-kube-prom-prometheus.prometheus-stack.svc.cluster.local:9090
 
   probes:
     liveness:
