@@ -705,54 +705,24 @@ https://monitoring.kubernetes.devops.cs.ut.ee/d/ecpjzrt/django-startup-applicati
 https://djst-project.kubernetes.devops.cs.ut.ee/
 
 
-##
- Templating & Infrastructure as Code (Week 13)
+## Templating and Infrastructure as Code (Week 13)
 
-###
- Templating Choice
+### Templating Choice
 
-**
-Tool:
-**
- Helm
-**
-Reasoning:
-**
+**Tool:** Helm
 
-We chose Helm over Kustomize for several key reasons:
--
- 
-**
-Atomic rollback support
-**
- - Helm's 
-`--atomic`
- flag automatically reverts failed deployments, which is critical for production stability
--
- 
-**
-Simpler secret injection
-**
- - Helm's 
-`--set`
- flags allow easy secret injection from CI/CD variables without committing sensitive data
--
- 
-**
-Built-in templating
-**
- - Helm's Go templating provides powerful logic and value substitution out of the box
--
- 
-**
-Package management
-**
- - Helm charts can be versioned and distributed as packages, making deployment reproducible
-**
-Usage:
-**
+**Reasoning:** We chose Helm over Kustomize for several key reasons:
 
-Our Helm chart is structured as follows:
+-  Atomic rollback support
+- Helm's `--atomic` flag automatically reverts failed deployments, which is critical for production stability
+- Simpler secret injection
+- Helm's `--set` flags allow easy secret injection from CI/CD variables without committing sensitive data
+- Built-in templating
+- Helm's Go templating provides powerful logic and value substitution out of the box
+
+**Package management**: Helm charts can be versioned and distributed as packages, making deployment reproducible
+
+**Usage:** Our Helm chart is structured as follows:
 ```bash
 django-startup-chart/
 ├── Chart.yaml          # Metadata (version 1.0.0)
