@@ -245,7 +245,7 @@ trivy-frontend-scan:
     - frontend-container
   before_script:
     - trivy --version
-    - trivy registry login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
+    - echo "$CI_REGISTRY_PASSWORD" | trivy registry login --username "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
   script:
     - echo "Scanning frontend image for vulnerabilities..."
     - trivy image --severity HIGH,CRITICAL --no-progress --format table "${IMAGE_TAG}"
