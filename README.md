@@ -1123,3 +1123,172 @@ affinity:
                   - backend  # or djst-frontend in case of frontend app
           topologyKey: kubernetes.io/hostname
 ```
+
+# Security Scanning
+
+## Tool Choice
+
+**Tool:** Trivy by Aqua Security
+
+**Why Trivy:**
+- Comprehensive vulnerability database with frequent updates
+- Detects vulnerabilities in both OS packages and application dependencies
+- Fast scanning with minimal overhead
+- Native GitLab CI integration with JSON report format
+- Open-source and actively maintained
+- Supports multiple programming languages (Python, Node.js, Go, etc.)
+
+## Pipeline Integration
+
+### CI/CD Stage
+
+Added `security-scan` stage after `container` stage:
+
+```yaml
+stages:
+  - lint
+  - format
+  - test
+  - build
+  - container
+  - security-scan  # Runs after images are built
+  - deploy
+```
+
+### Scanner Jobs
+
+Two separate jobs scan backend and frontend images:
+
+**Backend Scan:**
+```yaml
+trivy-backend-scan:
+  stage: security-scan
+  image:
+    name: aquasec/trivy:latest
+    entrypoint: [""]
+  variables:
+    IMAGE_TAG: $CI_REGISTRY_IMAGE/backend-new:$CI_COMMIT_SHORT_SHA
+  dependencies:
+    - backend-container
+  before_script:
+    - trivy --version
+    - echo "$CI_REGISTRY_PASSWORD" | trivy registry login --username "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
+  script:
+    - trivy image --severity HIGH,CRITICAL --no-progress --format table "${IMAGE_TAG}"
+    - trivy image --severity HIGH,CRITICAL --no-progress --format json --output trivy-backend-report.json "${IMAGE_TAG}"
+  artifacts:
+    reports:
+      container_scanning: trivy-backend-report.json
+    paths:
+      - trivy-backend-report.json
+    when: always
+    expire_in: 30 days
+  allow_failure: true
+  only:
+    - main
+```
+
+**Frontend Scan:** 
+```yaml
+trivy-frontend-scan:
+  stage: security-scan
+  image:
+    name: aquasec/trivy:latest
+    entrypoint: [""]
+  variables:
+    IMAGE_TAG: $CI_REGISTRY_IMAGE/frontend-new:$CI_COMMIT_SHORT_SHA
+  dependencies:
+    - frontend-container
+  before_script:
+    - trivy --version
+    - echo "$CI_REGISTRY_PASSWORD" | trivy registry login --username "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
+  script:
+    - trivy image --severity HIGH,CRITICAL --no-progress --format table "${IMAGE_TAG}"
+    - trivy image --severity HIGH,CRITICAL --no-progress --format json --output trivy-frontend-report.json "${IMAGE_TAG}"
+  artifacts:
+    reports:
+      container_scanning: trivy-frontend-report.json
+    paths:
+      - trivy-frontend-report.json
+    when: always
+    expire_in: 30 days
+  allow_failure: true
+  only:
+    - main
+```
+
+### Authentication
+
+Uses GitLab CI built-in variables for registry authentication via password-stdin:
+
+```bash
+echo "$CI_REGISTRY_PASSWORD" | trivy registry login --username "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
+```
+
+**Variables used:**
+- `$CI_REGISTRY_USER` - GitLab CI token username 
+- `$CI_REGISTRY_PASSWORD` - Automatically generated registry access token
+- `$CI_REGISTRY` - Registry address (registry.gitlab.cs.ut.ee)
+
+The password is passed via stdin using pipe (`|`) to avoid exposing it in command arguments or process lists.
+
+### Execution Flow
+
+1. Container images built and pushed to registry
+2. Trivy authenticates to GitLab Container Registry
+3. Pulls and scans images for vulnerabilities
+4. Outputs results to console (table format)
+5. Generates JSON report as artifact
+6. Pipeline continues (allow_failure: true)
+
+## Detected Vulnerabilities
+
+### Backend Image 
+
+**Total: 5 vulnerabilities (4 HIGH, 1 CRITICAL)**
+
+| Library | CVE | Severity | Installed | Fixed Version | Description |
+|---------|-----|----------|-----------|---------------|-------------|
+| Django | CVE-2025-64459 | CRITICAL | 5.2.6 | 5.2.8, 5.1.14, 4.2.26 | SQL injection vulnerability |
+| Django | CVE-2025-59681 | HIGH | 5.2.6 | 4.2.25, 5.1.13, 5.2.7 | SQL injection in QuerySet methods on MySQL |
+| Django | CVE-2025-64458 | HIGH | 5.2.6 | 5.2.8, 5.1.14, 4.2.26 | Denial-of-service on Windows |
+| urllib3 | CVE-2025-66418 | HIGH | 2.5.0 | 2.6.0 | HTTP client vulnerability |
+| urllib3 | CVE-2025-66471 | HIGH | 2.5.0 | 2.6.0 | HTTP client vulnerability |
+
+### Frontend Image 
+
+**Total: 4 vulnerabilities (3 HIGH, 1 CRITICAL)**
+
+| Library | CVE/Advisory | Severity | Installed | Fixed Version | Description |
+|---------|--------------|----------|-----------|---------------|-------------|
+| next | GHSA-9qr9-h5gf-34mp | CRITICAL | 15.5.3 | 15.5.7, 16.0.7 | RCE in React flight protocol |
+| next | GHSA-mwv6-3258-q52c | HIGH | 15.5.3 | 15.5.8, 16.0.9 | DoS with Server Components |
+| cross-spawn | CVE-2024-21538 | HIGH | 7.0.3 | 7.0.5, 6.0.6 | Regular expression DoS |
+| glob | CVE-2025-64756 | HIGH | 10.4.2 | 11.1.0, 10.5.0 | Command injection via malicious filenames |
+
+## Vulnerability Handling
+
+**Critical Severity (2 vulnerabilities):**
+
+1. **Django SQL Injection (CVE-2025-64459):**
+   - Update Django: `pip install Django==5.2.8`
+   - Update `requirements.txt`
+   - Deploy patch ASAP
+
+2. **Next.js RCE (GHSA-9qr9-h5gf-34mp):**
+   - Update Next.js: `npm install next@15.5.7`
+   - Update `package.json` and `package-lock.json`
+   - Deploy patch ASAP
+
+**High Severity (7 vulnerabilities):**
+
+3. **urllib3 (CVE-2025-66418, CVE-2025-66471):**
+   - Update: `pip install urllib3==2.6.0`
+
+4. **Django additional vulnerabilities:**
+   - Already fixed by upgrading to 5.2.8
+
+5. **Frontend dependencies:**
+   - cross-spawn: `npm install cross-spawn@7.0.5`
+   - glob: `npm install glob@11.1.0`
+   - Next.js DoS: Fixed by upgrading to 15.5.8
