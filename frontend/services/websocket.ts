@@ -20,7 +20,7 @@ class WebSocketService {
 
     const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
     // const wsUrl = `${protocol}//${window.location.hostname}/ws/${room}/`;
-    const wsUrl = `${protocol}//djst-project.kubernetes.devops.cs.ut.ee/ws/${room}/`;
+    const wsUrl = `${protocol}//djst-project-prod.kubernetes.devops.cs.ut.ee/ws/${room}/`;
     console.log('Connecting to WebSocket:', wsUrl);
 
     try {
