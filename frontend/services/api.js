@@ -1,7 +1,7 @@
 // services/api.js
 import axios from 'axios';
 
-const API_BASE_URL = 'https://djst-project.kubernetes.devops.cs.ut.ee';
+const API_BASE_URL = 'https://djst-project-prod.kubernetes.devops.cs.ut.ee';
 
 const api = axios.create({
   baseURL: API_BASE_URL,
