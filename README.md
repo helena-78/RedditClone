@@ -1015,7 +1015,7 @@ cooldownPeriod: 60s
 minReplicas: 2
 maxReplicas: 5
 targetRequestsPerSecond: "1"
-pollingInterval: 30s
+pollingInterval: 10s
 cooldownPeriod: 300s
 ```
 
