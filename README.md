@@ -1292,3 +1292,67 @@ The password is passed via stdin using pipe (`|`) to avoid exposing it in comman
    - cross-spawn: `npm install cross-spawn@7.0.5`
    - glob: `npm install glob@11.1.0`
    - Next.js DoS: Fixed by upgrading to 15.5.8
+
+### Production Dashboard
+
+The production dashboard provides comprehensive monitoring of the `django-startup-prod` namespace with real-time insights into application health, performance, and resource utilization.
+
+#### What metrics does the production dashboard display?
+
+**Health & Status Indicators**:
+- **Application Status**: Monitors `/healthz` endpoint for backend service availability
+- **Database Status**: Monitors `/readyz` endpoint to verify PostgreSQL connectivity
+- **KEDA Replica Status**: Tracks current vs desired replica counts for autoscaling visibility
+
+**Application Metrics**:
+- **Total Posts**: Current number of posts in the database
+- **Registered Users**: Total user count
+- **HTTP Requests per Second**: Request rate broken down by method and status code
+- **HTTP Errors per Second**: Error rate categorized by error type
+
+**Performance Metrics**:
+- **HTTP Latency P95 & P99**: 95th and 99th percentile request duration for identifying performance outliers
+- **Replica Count Over Time**: Visualization of backend pod scaling events
+
+**Resource Utilization**:
+- **Backend Pod CPU Usage**: CPU consumption in cores for backend containers
+- **Backend Pod Memory Usage**: Memory working set in bytes for backend pods
+- **CPU Usage by Pod**: Per-pod CPU breakdown for granular analysis
+- **Memory Usage by Pod**: Per-pod memory consumption tracking
+
+**Storage Metrics**:
+- **Postgres Usage Control**: PostgreSQL PVC actual size vs capacity
+- **Backend Media PVC Usage**: Media storage PVC actual size vs capacity
+
+#### How to use this dashboard to diagnose issues
+
+**Identifying Performance Degradation**:
+1. Check **HTTP Latency P95/P99** panels - spikes indicate slow requests affecting user experience
+2. Correlate latency spikes with **CPU Usage** and **Memory Usage** to identify resource bottlenecks
+3. Review **HTTP Requests per Second** to determine if high traffic is causing slowdowns
+
+**Debugging Application Failures**:
+1. Monitor **Application Status** and **Database Status** - values of 0 indicate service unavailability
+2. Check **HTTP Errors per Second** to identify error patterns (4xx vs 5xx errors)
+3. Review **Replica Count** alongside error rates to see if insufficient scaling caused failures
+
+**Analyzing Autoscaling Behavior**:
+1. Compare **KEDA Replica Status** (current vs desired) to verify KEDA is responding to load
+2. Examine **Replica Count Over Time** to visualize scaling events and response patterns
+3. Cross-reference **HTTP Requests per Second** with replica changes to confirm scaling triggers
+
+**Detecting Resource Exhaustion**:
+1. Monitor **CPU Usage** and **Memory Usage by Pod** - pods hitting limits may be throttled or OOMKilled
+2. Check **Postgres Usage Control** and **Backend Media PVC Usage** - storage near capacity can cause write failures
+3. Review per-pod metrics to identify specific pods consuming excessive resources
+
+**Capacity Planning**:
+1. Track **Total Posts** and **Registered Users** growth trends to forecast infrastructure needs
+2. Monitor **Replica Count** patterns to determine if current min/max replica settings are appropriate
+3. Analyze **Storage Metrics** to plan PVC expansions before hitting capacity limits
+
+**Example Diagnostic Workflow**:
+- Symptom: Users reporting slow page loads
+- Investigation: Check P95 latency (elevated), CPU usage (high), replica count (at max)
+- Diagnosis: Application needs higher max replica limit or per-pod resource increase
+- Resolution: Adjust KEDA `maxReplicas` or increase pod CPU limits in Helm values
