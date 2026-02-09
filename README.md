@@ -1,4 +1,6 @@
-![Coverage report](https://gitlab.cs.ut.ee/devops/teams/django-startup/successful-project/badges/main/coverage.svg?job=unit-tests&min_good=90&min_acceptable=50)
+> **Note**  
+> This repository is a **copy** of the original project hosted in a private repository on GitLab.  
+> This GitHub repository is provided for visibility and backup purposes.
 
 # Project Description
 
